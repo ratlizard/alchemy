@@ -20,8 +20,8 @@ infinitemac.org, so it is the one that could be dead without any local change.
 here and is now its own repository, `ratlizard/ratlizard.github.io`, serving at
 the bare **https://ratlizard.github.io/**. It was moved with `git subtree
 split -P web`, so its history came with it and the commits before that date
-appear in both places. A session about the browser or the phone belongs there,
-not here; emulator fixes belong in `ratlizard/wolflizard`.
+appear in both places. A session about the browser or the phone goes there,
+not here, and emulator fixes go in `ratlizard/wolflizard`.
 
 ## The repositories
 

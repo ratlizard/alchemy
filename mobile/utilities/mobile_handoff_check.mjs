@@ -37,7 +37,7 @@
 // non-obvious parameter. A file on the device can only reach the emulator
 // through infinite-mac's file picker: emulator_load_disk accepts only a URL that
 // infinitemac.org's server fetches, so a blob: is useless to it, and a drop
-// belongs to the document being dropped on. On the bare /embed route that
+// goes to the document being dropped on. On the bare /embed route that
 // picker's control is in the DOM at zero size -- screenSize is the string
 // "embed", which puts the ScreenFrame in fullscreen-bezel mode, and that mode
 // sets --screen-controls-display: none. Passing WIDTHxHEIGHT instead makes it

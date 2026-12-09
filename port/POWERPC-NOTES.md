@@ -114,7 +114,7 @@ name the caller suggested; `StandardGetFile` and `StandardGetFilePreview` return
 the first file in the support directory whose Finder type is one the caller
 asked for. No host UI, so the whole new-game and load-game path runs headlessly
 and is now part of `smoke.sh`. A native chooser would be truer to the original
-but cannot be part of a regression check; it belongs behind a flag, layered on
+but cannot be part of a regression check. It goes behind a flag, layered on
 top of this.
 
 **Finder metadata.** A host file has nowhere to keep a type and creator, so the
@@ -673,7 +673,7 @@ Two bugs worth not repeating:
   rectangles.
 - **A selection change is `lHiliteMsg`, not a redraw.** `MyLDEF` dispatches
   message 0 to the client's `LDEFDraw` and message 1 to its `LDEFHilite`, so
-  sending a draw where a hilite belongs repaints a cell instead of inverting
+  sending a draw in place of a hilite repaints a cell instead of inverting
   it.
 
 The original comparison and the setup steps follow.

@@ -421,7 +421,7 @@
             <p>Why the detour, rather than this page simply loading the file: the emulator will
             take a disk from a URL, but infinitemac.org's server is what fetches that URL, not
             your browser, so it can never see a file on your device. The only other route is a
-            real drop onto the emulator, and a drop belongs to the page being dropped on, which
+            real drop onto the emulator, and a drop goes to the page being dropped on, which
             is infinitemac.org's and not this one — no page can start that drop for you, and on a
             touch screen there is no drag to start. So the file picker inside the emulator is the
             door, and this page's job is to get you to it.</p>
@@ -913,7 +913,7 @@
 
     function moveMouse(x, y) {
         pendingMove = {x: x, y: y};
-        // While a button transition is queued the wire belongs to it: a move
+        // While a button transition is queued the wire is reserved for it: a move
         // sent now would land in the transition's sync window and be the
         // position it is applied at. The newest position is kept, and pump
         // sends it once the outbox is empty again.
@@ -1686,7 +1686,7 @@
     });
 
     // Fullscreen replaces a button that used to claim to control the volume.
-    // There is no way for this page to do that: audio belongs to the emulator
+    // There is no way for this page to do that: audio is the emulator's
     // in a cross-origin iframe, and the embed API has no message for it.
     const fullscreenBtn = document.getElementById('fullscreen-btn');
     onTap(fullscreenBtn, () => {
@@ -2516,7 +2516,7 @@
         zoomAbout(e.clientX, e.clientY, pzScale * Math.exp(-step * 0.002));
     }, { passive: false });
 
-    // The right button belongs to the emulated Mac, not to the browser.
+    // The right button goes to the emulated Mac, not to the browser.
     touchOverlay.addEventListener('contextmenu', e => e.preventDefault());
 
     /* ---- A real keyboard -------------------------------------------------
@@ -2695,7 +2695,7 @@
        which is what the chip above is for and why it cannot be the whole
        story.
 
-       The control belongs to infinite-mac and is inside a cross-origin iframe,
+       The control is infinite-mac's and is inside a cross-origin iframe,
        so this page cannot tap it; what it can do is get it on screen and out
        out of the way of it. The iframe fills the window, this page's overlay and HUD
        stand down, and a banner points to the control to tap. `input.click()` on
@@ -2780,8 +2780,8 @@
        behind an opaque panel with no way out but a Done button nobody should
        have to hunt for.
 
-       A page cannot see inside the picker: it belongs to the operating system
-       and the control belongs to a cross-origin iframe. What it can see is
+       A page cannot see inside the picker. The operating system draws it,
+       and the control is in a cross-origin iframe. What it can see is
        that it lost focus when the picker opened and got it back when the
        picker closed, and that is the standard sign that a file dialog has been
        dismissed. That is what this listens for -- with visibilitychange

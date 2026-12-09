@@ -246,7 +246,7 @@ readable text, which turned every opaque exit into an instruction.
   caller suggested and an open returns the first file of an acceptable type in
   the support directory, so there is no way for the user to decline or to pick
   among several saves. That is what makes the path testable headlessly; a
-  native chooser belongs behind a flag, layered on top.
+  native chooser goes behind a flag, layered on top.
 - **A file filter procedure is not called**, and `CustomGetFile`'s and
   `CustomPutFile`'s dialogue hooks are ignored, because no dialogue opens.
 - **Finder metadata lives in a sidecar.** A host file has nowhere to keep a
