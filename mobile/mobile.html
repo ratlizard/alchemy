@@ -169,7 +169,7 @@
  
         #settings-drawer {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); background: rgba(59, 0, 0, 0.95); border: 2px solid #8B6914; border-bottom: none;
-            /* No transition on `transform`: it existed to animate the slide off
+            /* There is no transition on `transform`: it existed to animate the slide off
                the bottom edge, and collapsing no longer moves the panel. Left
                in place it animated the un-centring as the panel was picked up,
                so for 300ms the panel was somewhere neither the pointer nor the
@@ -1543,7 +1543,7 @@
         savePrefs({ crisp: isCrisp });
     }
     onTap(filterToggle, () => {
-        if (!shaderReady) { showToast('No WebGL here'); return; }
+        if (!shaderReady) { showToast('WebGL is off here'); return; }
         setCrisp(!isCrisp);
     });
     if (!shaderReady) {
@@ -1939,7 +1939,7 @@
     /* ---- Patching the game's file, with nothing but keystrokes ------------
        The disk route needs a file to reach the emulator, and on a phone there
        is no way to put one there that does not go through someone else's file
-       picker. No file goes anywhere on this route: explorer.html works out which
+       picker. A file is never sent on this route: explorer.html works out which
        BYTES of Cythera Data an edit changes -- the cipher is a
        position-indexed keystream XOR, so a reworded line is a handful of them,
        and one word was measured at a single byte -- and this types an
@@ -2033,7 +2033,7 @@
         'end repeat',
         'end tell',
         'if d is "" then',
-        'display dialog "No Cythera folder found" buttons {"OK"}',
+        'display dialog "The Cythera folder is missing" buttons {"OK"}',
         'else',
         'set p to d & "Cythera Data"',
         'set ok to true',
@@ -2158,9 +2158,9 @@
             'end repeat',
             'end repeat',
             'if src is "" then',
-            'display dialog "No ' + ZIP_FOLDER_NAME + ' folder in Downloads" buttons {"OK"}',
+            'display dialog "The ' + ZIP_FOLDER_NAME + ' folder is not in Downloads" buttons {"OK"}',
             'else if dst is "" then',
-            'display dialog "No Cythera folder found" buttons {"OK"}',
+            'display dialog "The Cythera folder is missing" buttons {"OK"}',
             'else',
             // `with replacing` is what makes the copy silent; without it the
             // Finder shows a dialog, and there is nobody there to answer.
@@ -2703,7 +2703,7 @@
        the Files app -- the file has to be saved there first, which is what
        Save the file on the card is for.
 
-       No reload is involved, so nothing that is already running is lost. That
+       There is no reload, so nothing that is already running is lost. That
        is the whole reason the screenSize parameter is set at boot rather than
        when this button is pressed. */
     const fileBanner = document.getElementById('file-banner');

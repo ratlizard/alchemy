@@ -43,7 +43,7 @@ cmake -S "$here" -B "$here/build" -G "$GEN" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
       >/dev/null
 cmake --build "$here/build" 2>&1 | grep -vE "xcrun_db|^ar: error|^ranlib: error" || true
 
-# No instruction budget when a person is driving it: the budget exists to stop
+# There is no instruction budget when a person is driving it: the budget exists to stop
 # a headless diagnostic run, and interactively it only sets how many seconds
 # of play you get before the port stops for no reason the player can see. The
 # gamma fade made that acute -- it spends five seconds of real time and roughly

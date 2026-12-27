@@ -211,7 +211,7 @@ function run({webgl = true} = {}) {
       setItem: (k, v) => session.set(k, String(v)),
       removeItem: k => session.delete(k),
     },
-    // No service worker here, so the page's cross-origin-isolation dance
+    // There is no service worker here, so the page's cross-origin-isolation dance
     // resolves immediately and goes straight on to booting the emulator.
     // mobile_coi_check.mjs is what drives that path with one present.
     navigator: {userAgent: 'node'},

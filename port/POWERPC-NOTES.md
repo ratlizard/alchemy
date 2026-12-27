@@ -111,9 +111,9 @@ through a pixel pattern**, so `PixPat` support is part of
 
 **Standard File** (`mac/standard_file.cpp`). `StandardPutFile` accepts under the
 name the caller suggested; `StandardGetFile` and `StandardGetFilePreview` return
-the first file in the support directory whose Finder type is one the caller
-asked for. No host UI, so the whole new-game and load-game path runs headlessly
-and is now part of `smoke.sh`. A native chooser would be truer to the original
+the first file in the support directory with one of the caller's Finder
+types. There is no host UI, so the whole new-game and load-game path is headless
+and now part of `smoke.sh`. A native chooser would be truer to the original
 but cannot be part of a regression check. It goes behind a flag, layered on
 top of this.
 
@@ -887,8 +887,8 @@ rediscover them.
   BitsRect and BitsRgn; the JavaScript at `../js/mac-rsrc-types.js` walks past
   them to keep its opcode stream aligned and renders only the first *packed*
   image opcode it reaches. A picture built from several `CopyBits` therefore
-  draws in full here and partially there. No longer an even split:
-  systemless's `src/trap/pict.rs` renders them too, so two of three
+  draws in full here and partially there. It is not an even split.
+  Systemless's `src/trap/pict.rs` renders them too, so two of three
   implementations agree and the JavaScript is the one to fix, with two
   references for how.
 - **PICT `0x8200` / `0x8201`.** The reverse: the JavaScript handles
