@@ -1374,7 +1374,8 @@
                             cnt += 1.0;
                             vec3 rj = resAt(uv);
                             float mj = length(rj);
-                            if (mj < 0.5) continue;      // a flat neighbour votes neutral
+                            // a flat neighbor is neutral
+                            if (mj < 0.5) continue;
                             sum += dot(r0, rj) / (m * mj);
                         }
                     }
