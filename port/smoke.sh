@@ -111,7 +111,7 @@ launched=$(grep -c "AppleEvent] dispatching" "$out/run.err" || true)
 check "the launch event reached the application's handler" \
       "$([[ "$launched" -ge 1 ]] && echo ok)"
 
-colours=$(python3 - "$out/smoke-screen.png" <<'PY'
+colors=$(python3 - "$out/smoke-screen.png" <<'PY'
 import sys
 try:
     from PIL import Image
@@ -126,7 +126,7 @@ PY
 # What the count still proves is the thing worth proving: the game's artwork
 # reached the framebuffer, rather than a blank or single-color screen.
 check "the game's artwork was drawn (distinct colors=$colors)" \
-      "$([[ "$colours" -gt 40 ]] && echo ok)"
+      "$([[ "$colors" -gt 40 ]] && echo ok)"
 
 # Text rendering cannot be seen in the screenshot yet, because it is over at
 # the splash, before a character is drawn. Check it against the game's
