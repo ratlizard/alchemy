@@ -15,7 +15,7 @@
 //
 // The resource ids worth knowing: 0x0240 is the opening dream, whose first
 // sentence the game narrates before anything else happens, which makes it the
-// cheapest thing in the archive to prove an edit with. See
+// cheapest proof of an edit in the archive. See
 // utilities/browser/README.md and CLAUDE.md.
 const { chromium } = require(process.env.PLAYWRIGHT
     || '/opt/node22/lib/node_modules/playwright/index.js');
@@ -44,7 +44,7 @@ if (NEEDLE.length !== REPLACE.length) {
     page.on('pageerror', e => console.log('  [page error]', e.message.slice(0, 200)));
 
     // ?cache=skip so a remembered copy cannot stand in for the file named here,
-    // and the deep link opens the resource so Edit Bytes has something to edit.
+    // and the resource is open from the deep link, ready for Edit Bytes.
     await page.goto(`${BASE}?cache=skip&src=${encodeURIComponent(SRC)}#${RESID.toString(16)}`,
                     { waitUntil: 'load', timeout: 120000 });
     // fileBytes is a top-level const, so it is not a property of window; it is
@@ -71,7 +71,7 @@ if (NEEDLE.length !== REPLACE.length) {
     const text = bytes.map(b => (b >= 32 && b < 127) ? String.fromCharCode(b) : ' ').join('');
     const at = text.indexOf(NEEDLE);
     if (at < 0) {
-        console.error(`  ${JSON.stringify(NEEDLE)} is not in 0x${RESID.toString(16)}; it begins`,
+        console.error(`  ${JSON.stringify(NEEDLE)} is not in 0x${RESID.toString(16)}, which begins`,
                       JSON.stringify(text.slice(0, 200)));
         await browser.close();
         process.exit(1);

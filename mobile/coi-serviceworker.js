@@ -23,7 +23,7 @@
    infinitemac.org directly. Two other suspects were measured at the same time
    and are innocent: `screen_update_messages` costs nothing detectable (1,896
    with it on against 1,892 with it off), and neither does the tall emulated
-   screen this page requests (640x1385 against 640x480 was within noise).
+   screen of this page (640x1385 against 640x480 was within noise).
 
    WHY A SERVICE WORKER
 
@@ -35,7 +35,7 @@
    and it is inherited: an iframe is only isolated if its embedder is. So it is
    not enough that infinitemac.org sends them (it does, along with
    Cross-Origin-Resource-Policy: cross-origin, which is what lets a
-   require-corp parent embed it). This page has to send them too, and this page
+   require-corp parent embed it). They have to be sent from this page too, and it
    is served by GitHub Pages, which offers no way to set a header on a file.
 
    A service worker is the way out, because it can re-serve its origin's
@@ -51,8 +51,8 @@
    scope for explorer.html and canvas.html as well, and it must be harmless to
    them: `require-corp` means every subresource of a document needs CORP or
    CORS, and explorer.html can be pointed at an arbitrary `?src=<url>`, which
-   would then start failing. A fetch handler that returns without calling
-   respondWith leaves the request entirely alone, so those two pages go over
+   would then start failing. After a return from a fetch handler without a call of
+   respondWith the request is entirely unchanged, so those two pages are fetched over
    the network exactly as they did before, and only mobile.html -- which loads
    no subresource at all except the emulator iframe -- is served with the headers.
 
@@ -74,7 +74,7 @@ self.addEventListener('fetch', event => {
     const request = event.request;
     // Only a top-level navigation to mobile.html. Anything else -- a
     // subresource, another page in the scope, a cross-origin request -- falls
-    // through untouched, which is what returning without respondWith means.
+    // through untouched, the meaning of a return without respondWith.
     if (request.mode !== 'navigate') return;
     let path;
     try { path = new URL(request.url).pathname; } catch (e) { return; }

@@ -14,7 +14,8 @@
 # loop does not start until about 1.5 billion instructions in, and pass 600000
 # -- where the New Game click is scheduled -- lands at about 2.55 billion. The
 # old 2.5 billion budget reached roughly 552000 passes, so the click silently
-# never fired and the player-file check failed with no explanation. If that
+# never fired and the player-file check was a failure with no explanation.
+# If that
 # check starts failing again, look here before looking at the click.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,10 +30,11 @@ BUDGET=3400000000
 out="$here/build/smoke"
 mkdir -p "$out"
 
-# cythera_symbols.txt has the names of the 1877 functions in traces, and is what
-# tools/opcensus.py and tools/pefdisasm.py read. It is not in this repository
+# The names of the 1877 functions in traces are in cythera_symbols.txt, the
+# input of tools/opcensus.py and tools/pefdisasm.py. It is not in this
+# repository
 # -- it was produced once by walking the binary's traceback tables, and
-# is kept outside this repository with the scripts that need it. Point
+# is kept outside this repository with its scripts. Point
 # $CYTHERA_SYMBOLS at it to use it. The port runs perfectly well without it,
 # printing addresses where it would print names, so it is passed only when it
 # is actually present.
@@ -120,14 +122,14 @@ except Exception:
 PY
 )
 # The port now runs past the splash to Cythera's start screen, which is lit by
-# candlelight and so has far fewer distinct colours than the title art did.
+# candlelight and so has far fewer distinct colors than the title art did.
 # What the count still proves is the thing worth proving: the game's artwork
-# reached the framebuffer, rather than a blank or single-colour screen.
-check "the game's artwork was drawn (distinct colours=$colours)" \
+# reached the framebuffer, rather than a blank or single-color screen.
+check "the game's artwork was drawn (distinct colors=$colors)" \
       "$([[ "$colours" -gt 40 ]] && echo ok)"
 
-# Text rendering cannot be seen in the screenshot yet, because the game stops
-# at its splash before drawing a character. Check it against the game's
+# Text rendering cannot be seen in the screenshot yet, because it is over at
+# the splash, before a character is drawn. Check it against the game's
 # demand instead: every 'TxSt' style resource must resolve to a real strike.
 font_out=$("$here/build/cyt_font_test" "$extract/Cythera.rsrc" \
            "$extract/Cythera Data.rsrc" 2>&1)
@@ -137,9 +139,10 @@ check "every text style resolves to a strike (${font_ok:-0} checked, ${font_fail
       "$([[ "${font_fails:-1}" == "0" && "${font_ok:-0}" -gt 0 ]] && echo ok)"
 
 # Preferences are the port's only writable resource fork, and the whole write
-# path runs during an ordinary start-up: the game creates the file, adds a named
-# 'Pref' resource and commits it. Reading it back is checked by the absence of
-# the complaint the File Manager makes when a fork will not open.
+# path runs during an ordinary start-up: the file is created, a named 'Pref'
+# resource is added and it is committed. Reading it back is checked by the
+# absence of
+# the File Manager's complaint about a fork that cannot be opened.
 # The resource fork writer, round-tripped through the reader. This is checked
 # separately from the game because the format is easy to get subtly wrong in
 # ways one small preferences file would never reach.
@@ -157,7 +160,7 @@ check "the game's preferences were written and read back (${pref_count:-0} saved
 
 # Clicking New Game runs the game's widget layer into TDelverApp::NewGame,
 # which queries Standard File for where to put the player. The port answers from the
-# support directory, and the proof is that the game went on to create the file:
+# support directory, and the proof is the new file:
 # a document of type 'DelP', named by the game rather than by this script.
 player=""
 for f in "$out/newgame"/*.finf; do
@@ -175,7 +178,7 @@ check "no compiler warnings (count=$warnings)" \
 
 echo
 if [[ "$fails" == "0" ]]; then
-  echo "smoke: all checks passed.  screenshot: $out/smoke-screen.png"
+  echo "smoke: every check is clean.  The screenshot is $out/smoke-screen.png"
 else
   echo "smoke: $fails check(s) failed.  log: $log"
 fi

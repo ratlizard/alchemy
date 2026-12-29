@@ -6,7 +6,8 @@
 // explorer.html writes a disk image holding an edited Cythera Data and an
 // AppleScript called "Install and Play". mobile.html types those two names at
 // the emulated Finder to select them, and then sends Command-O and Command-R.
-// Neither page can see the other, and nothing in a browser reports an error when a
+// The two pages are out of sight of each other, and nothing in a browser reports
+// an error when a
 // name on one side stops matching the name on the other -- it just selects
 // nothing and the install quietly does nothing at all. That is the same
 // arrangement mobile_undither_check.mjs exists for, and this is the same
@@ -21,10 +22,11 @@
 //     rather than the script.
 //   - `duplicate ... with replacing` is what makes the replace silent. Take it
 //     away and the Finder shows a prompt, and there is nobody there to answer.
-//   - the script refers to the disk it is sitting on by name, so that name has to be the
+//   - the reference in the script to its disk is by name, so that name has to be the
 //     one writeHfsImage was given.
 //
-// And it builds a disk the way the page does, so that "the script is on the
+// And a disk is built here the same way as on the page, so that "the script
+// is on the
 // disk, as TEXT with creator ToyS" is checked rather than assumed -- the
 // creator is the whole mechanism, since it is what makes the Finder hand the
 // file to Script Editor.
@@ -46,7 +48,7 @@ const check = (cond, what, detail) => cond ? ok(what, detail) : fail(what, detai
 const mobile = pageSource(mobilePath);
 const viewer = pageSource(viewerPath);
 
-// ---- the names each page uses ---------------------------------------------
+// ---- the names on each page ---------------------------------------------
 function constOf(source, name) {
   const m = new RegExp(`\\bconst ${name}\\s*=\\s*'([^']*)'`).exec(source);
   return m ? m[1] : null;
@@ -66,11 +68,11 @@ for (const [where, names] of [[viewerPath, viewerNames], [mobilePath, mobileName
   const missing = Object.entries(names).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) { fail(`${where} names`, 'could not read ' + missing.join(', ')); }
 }
-if (failures) { console.log('\nFAIL — the names could not be read; nothing else can be checked'); process.exit(1); }
+if (failures) { console.log('\nFAIL — the names could not be read, so nothing else can be checked'); process.exit(1); }
 
-check(viewerNames.volume === mobileNames.volume, 'both pages call the disk the same thing',
+check(viewerNames.volume === mobileNames.volume, 'the same disk name on both pages',
       `${viewerPath}: "${viewerNames.volume}", ${mobilePath}: "${mobileNames.volume}"`);
-check(viewerNames.script === mobileNames.script, 'both pages call the script the same thing',
+check(viewerNames.script === mobileNames.script, 'the same script name on both pages',
       `"${viewerNames.script}"`);
 
 // The Finder's type-select needs a prefix, not the whole name.
@@ -156,7 +158,7 @@ if (!builder) {
   const script = peek('buildInstallScript')(viewerNames.archive);
 
   check(script.includes(`disk "${viewerNames.volume}"`),
-        'the script refers to the disk it is on by name', `disk "${viewerNames.volume}"`);
+        'the name of its disk is in the script', `disk "${viewerNames.volume}"`);
   check(script.includes(`file "${viewerNames.archive}"`),
         'and the archive it is installing', `file "${viewerNames.archive}"`);
   check(/\btry\b/.test(script) && /\bon error\b/.test(script),
@@ -164,7 +166,7 @@ if (!builder) {
   check(/duplicate .* with replacing/.test(script),
         'the copy replaces without a prompt');
   check(/\bopen theGame\b/.test(script), 'and the game is launched');
-  check(!script.includes('\n'), 'lines end with CR, as a classic Mac text file does');
+  check(!script.includes('\n'), 'lines end with CR, the same as in a classic Mac text file');
   check(script.split('\r').filter(l => l.startsWith('--')).length >= 3,
         'the script explains itself to whoever opens it',
         script.split('\r').filter(l => l.startsWith('--')).length + ' comment lines');
@@ -172,15 +174,15 @@ if (!builder) {
   // Build the disk the way the page does and read the script back off it.
   const enc = peek('encodeMacRoman');
   /* The page's entry list, counted in its source rather than mirrored
-     here: a fixture that has two while the page writes three would pass and
-     prove nothing. */
+     here: with two in a fixture and three on the page the result would be a pass and
+     no proof. */
   // buildEditedDiskImage, not downloadEditedDiskImage: the build was split out
   // when a second caller appeared (the handoff to mobile.html), and both
   // callers have to be writing the same two-file disk.
   const exportBody = sliceFunction(viewer, 'buildEditedDiskImage');
   const entriesSrc = /entries: \[([\s\S]*?)\n {6}\],/.exec(exportBody || '');
   const entryCount = entriesSrc ? (entriesSrc[1].match(/\{ name:/g) || []).length : -1;
-  check(entryCount === 2, 'the page writes two files onto the disk', entryCount + ' entries');
+  check(entryCount === 2, 'there are two files on the disk', entryCount + ' entries');
 
   const image = peek('writeHfsImage')({
     volumeName: viewerNames.volume,
@@ -227,13 +229,13 @@ if (!builder) {
   check(onDisk && onDisk.type === 'TEXT' && onDisk.creator === 'ToyS',
         'as TEXT/ToyS, which is what opens it in Script Editor',
         onDisk ? onDisk.type + '/' + onDisk.creator : 'absent');
-  check(!!found.get(viewerNames.archive), 'and so is the archive, under the name the script uses',
+  check(!!found.get(viewerNames.archive), 'and so is the archive, under its name in the script',
         viewerNames.archive);
 }
 
 // ---- the disk has to be installable, not just well-formed ------------------
 /* A Delver scenario with no resource fork installs perfectly and then will not
-   open: Cythera dies with "Unable to open RT", which names nothing a person
+   open: Cythera dies with "Unable to open RT", a message with nothing a person
    could trace back to the viewer. Measured in the emulator against the real
    1.0.4 Cythera Data -- identical data fork, fork present and absent -- so the
    viewer warns at export time, and this check ensures it still does. */
@@ -284,7 +286,7 @@ if (!builder) {
     const tries = (find.match(/'try'/g) || []).length;
     const onErrors = (find.match(/'on error'/g) || []).length;
     check(tries > 0 && onErrors >= tries,
-          'every try in the typed script has its on error',
+          'there is an on error for every try in the typed script',
           `${tries} try, ${onErrors} on error — without it the compile fails with ` +
           '`Expected "on" but found "end"`');
     check(/starting at ' \+ \(r\.offset \+ 1\)/.test(patchBody),

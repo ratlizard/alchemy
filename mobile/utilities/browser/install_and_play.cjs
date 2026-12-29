@@ -37,9 +37,10 @@ const ARCHETYPE_OK = [414, 414];
     // 800x600 is not arbitrary. mobile.html requests a tall screen and
     // infinite-mac gives back one that fits the window, so the emulated screen
     // ends up 640 x (viewportHeight * 640 / viewportWidth) -- at 800x600 that
-    // is exactly 640x480, which is the size Cythera's layout was measured
-    // at. Change the viewport and the emulated screen changes with it: the
-    // start screen re-centres on the taller desktop and every coordinate below
+    // is exactly 640x480, the size of the measurements for Cythera's
+    // layout. Change the viewport and the emulated screen changes with it:
+    // the
+    // start screen re-centers on the taller desktop and every coordinate below
     // moves. The check after boot reports that rather than missing quietly.
     const ctx = await browser.newContext({
         viewport: { width: 800, height: 600 }, deviceScaleFactor: 1, hasTouch: true });
@@ -58,8 +59,8 @@ const ARCHETYPE_OK = [414, 414];
         return name;
     };
 
-    // #scale-target *is* the emulated screen: its style width/height are what
-    // the emulator reported, and its rect includes the fit-to-window scale. That
+    // #scale-target *is* the emulated screen: its style width/height are the
+    // emulator's, and its rect includes the fit-to-window scale. That
     // is enough to go the other way, from an emulated pixel to a browser one.
     const toBrowser = ([ex, ey]) => page.evaluate(([x, y]) => {
         const el = document.getElementById('scale-target');
@@ -76,8 +77,9 @@ const ARCHETYPE_OK = [414, 414];
     });
 
     // A press and a release with nothing between is not a click as far as the
-    // Toolbox is concerned -- Cythera's buttons accept it about half the
-    // time, and the Standard File dialog's TrackControl almost never. Hold it.
+    // Toolbox is concerned -- with Cythera's buttons it is enough about half
+    // the time, and the Standard File dialog's TrackControl almost never. Hold
+    // it.
     async function click(emu, hold = 350) {
         const p = await toBrowser(emu);
         await page.mouse.move(p.x, p.y);
@@ -124,10 +126,10 @@ const ARCHETYPE_OK = [414, 414];
     await page.locator('#start-overlay').dispatchEvent('pointerdown');
     await page.waitForTimeout(BOOT_MS);
     const [ew, eh] = await emulatedSize();
-    console.log(`  booted; the emulated screen is ${ew}x${eh}`);
+    console.log(`  booted, the emulated screen is ${ew}x${eh}`);
     if (ew !== 640 || eh !== 480)
         console.log('  ! expected 640x480 -- the coordinates below were measured there,\n'
-                  + '    and Cythera re-centres its start screen on a screen of another shape');
+                  + '    and Cythera recenters its start screen on a screen of another shape');
 
     // Dropping onto infinite-mac's document is the supported way in; the
     // embed API's load_disk accepts only a URL its worker fetches server-side, which
@@ -153,7 +155,7 @@ const ARCHETYPE_OK = [414, 414];
 
     if (!await clickUntil(NEW_GAME, l => l > 0.20, 'New Game')) {
         await shot('no-create-player');
-        console.log('  the Create Player dialog never appeared; see the shots');
+        console.log('  the Create Player dialog never appeared, see the shots');
         await browser.close();
         process.exit(1);
     }

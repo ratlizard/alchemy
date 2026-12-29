@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# COPY. The canonical file is tools/pefreloc_sim.py in the disassembly toolkit these
-# scripts came out of, which is kept outside this repository; fix it there
+# COPY. The canonical file is tools/pefreloc_sim.py in the disassembly toolkit of these
+# scripts, kept outside this repository; fix it there
 # and re-copy. This repository is retired, so this copy exists only so
 # port/ can run standalone -- do not edit it to diverge.
-# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 261b26a569c0a7541eff2369798845d9689f3bc1704af8946994345d1052fac8.
+# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 25504949c61a056e7b6a78b4e24bb15674f8e0a6fefcbf7b13d6778a4be31c5c.
 """Simulate PEF relocation for Cythera and validate the result.
 
 Confirms the relocation opcode decoding before it is committed to C++: every
@@ -12,7 +12,7 @@ synthetic import-vector region, and the instruction stream must be consumed
 exactly. Run as:  python3 tools/pefreloc_sim.py build/extract/Cythera.data
 
 Those checks are necessary and not sufficient: they all passed with
-BySectDWithSkip's two fields read at the wrong widths (see there),
+the wrong widths for BySectDWithSkip's two fields (see there),
 because a code offset relocated by the data section still lands inside the
 data section. What caught it was an independent reading of the same
 container, grimoire's js/mac-pef.js (pefLoad), which this now matches byte
@@ -25,8 +25,13 @@ CODE_BASE = 0x00100000
 DATA_BASE = 0x00800000
 SHIM_BASE = 0x0F000000     # one 8-byte fake transition vector per import
 
-def main():
-    b = open(sys.argv[1], 'rb').read()
+def relocate(b, print=print):
+    """The data section expanded and relocated, and what main() reports on.
+
+    Returns (mem, info): mem the data section as a bytearray at DATA_BASE,
+    info the sections, the import count, the entry point and the section
+    bases. tools/fnindex.py calls it with a silent print.
+    """
     nsec = struct.unpack_from('>H', b, 32)[0]
     secs = []
     for i in range(nsec):
@@ -42,7 +47,7 @@ def main():
      nrel, relOff, strOff, ehOff, ehPow, nexp) = struct.unpack_from(
         '>iIiIiIIIIIIIII', b, base)
 
-    # ---- expand the pattern-initialised data section -------------------------
+    # ---- expand the pattern-initialized data section -------------------------
     mem = bytearray(data['total'])
     src = base = ld['coff']
     p = data['coff']
@@ -126,7 +131,7 @@ def main():
                 # wrongly -- the egg-kind jump table at r2 + 2704 came out
                 # relocated by the data section, 0x700000 above the code
                 # addresses in it. The port's pef.cpp had the widths
-                # right; grimoire's pefLoad matches this byte for byte.
+                # right; grimoire's pefLoad is the same byte for byte.
                 skip = (w >> 6) & 0xFF
                 n = w & 0x3F
                 rel += skip * 4
@@ -192,6 +197,15 @@ def main():
               f"(section spans {sec_start:#x}..{sec_start+data['total']:#x}); "
               f"importIndex={imp}/{nsym}")
     print("opcode usage:", dict(stats))
+    return mem, dict(code=code, data=data, nsym=nsym, mainSec=mainSec,
+                     mainOff=mainOff, sec_addr=sec_addr)
+
+
+def main():
+    b = open(sys.argv[1], 'rb').read()
+    mem, info = relocate(b)
+    code, data, nsym = info['code'], info['data'], info['nsym']
+    mainSec, mainOff, sec_addr = info['mainSec'], info['mainOff'], info['sec_addr']
 
     # ---- validate -----------------------------------------------------------
     # Every word the relocator touched should now be a plausible address. Scan
@@ -216,4 +230,5 @@ def main():
           f"toc_ok={DATA_BASE <= et < DATA_BASE+data['total']}")
     open('build/data_section_relocated.bin','wb').write(mem)
 
-main()
+if __name__ == '__main__':
+    main()

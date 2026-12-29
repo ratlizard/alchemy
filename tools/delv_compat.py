@@ -1,8 +1,8 @@
-# COPY. The canonical file is tools/delv_compat.py in the disassembly toolkit these
-# scripts came out of, which is kept outside this repository; fix it there
+# COPY. The canonical file is tools/delv_compat.py in the disassembly toolkit of these
+# scripts, kept outside this repository; fix it there
 # and re-copy. This repository is retired, so this copy exists only so
 # port/ can run standalone -- do not edit it to diverge.
-# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 a58fbffb089bc0f06e5994e1b47bd5fa41bb9ac57533cb3c2f8994043e5e96e0.
+# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 f5adaea4e30ac49db6102ae44cd6c25e4bbc2485a1ddcbc48badcef4507b5dbb.
 """Make the delvmod package importable on modern Python.
 
 delvmod is a 2014-era Python 2 library. Two things stop it importing on a
@@ -65,7 +65,7 @@ def install_shims():
         def _unavailable(*a, **kw):
             raise RuntimeError(
                 'delv.rdasm.Assembler needs the "parsley" package, which is '
-                'not installed; reading and disassembling archives still work.')
+                'not installed. An archive can still be read and disassembled.')
 
         stub.makeGrammar = _unavailable
         stub.__doc__ = 'Stub installed by tools/delv_compat.py.'
@@ -73,7 +73,7 @@ def install_shims():
 
 
 def delvmod_path():
-    """Where the delvmod checkout is: $DELVMOD, else the submodule."""
+    """The place of the delvmod checkout, $DELVMOD, else the submodule."""
     env = os.environ.get('DELVMOD')
     if env:
         return env

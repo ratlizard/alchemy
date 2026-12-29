@@ -19,7 +19,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 http.createServer((req, res) => {
     const name = new URL(req.url, 'http://x').pathname.replace(/^\/+/, '') || 'mobile.html';
-    // Only the two files the page needs. Serving the whole tree would let a
+    // Only the two files for the page. Serving the whole tree would let a
     // driver test something other than what is committed.
     if (!['mobile.html', 'coi-serviceworker.js'].includes(name)) {
         res.writeHead(404); res.end('not served: ' + name); return;

@@ -12,7 +12,8 @@
 // catch touches, so it also catches every click -- and it listened for
 // `touchstart`, `touchmove` and `touchend`, which a mouse does not produce.
 // The emulator was on screen, visibly running, and could not be clicked.
-// Nothing noticed, because every check ran the page rather than used it.
+// Nothing noticed, because in every check the page was run rather than
+// used.
 //
 // So the stub DOM here is a little more honest than a pile of no-ops: an
 // element's bounding rectangle is computed from the CSS transforms the page
@@ -20,11 +21,12 @@
 // at the middle of the emulated screen" a real assertion about the coordinate
 // arithmetic rather than about a hard-coded rectangle.
 //
-// The last section is not about input at all, and is here because this is the
-// harness that already builds a whole page and always runs. mobile.html
+// The last section is not about input at all. It is here because a whole page
+// is already built in this harness, one that always runs. mobile.html
 // registers a service worker before it will start the emulator, to get the two
-// headers that make the embed cross-origin isolated -- without which the
-// emulator loses SharedArrayBuffer and runs at about a thirtieth of its speed
+// headers that make the embed cross-origin isolated -- without which there is
+// no SharedArrayBuffer in the emulator and its speed is about a thirtieth of
+// normal
 // (measured; see coi-serviceworker.js). Getting that wrong means a page that
 // reloads itself forever, so it is checked here rather than trusted.
 
@@ -111,16 +113,18 @@ function buildPage({webgl = true, serviceWorker = null, search = '', isolated = 
                     session = new Map()} = {}) {
   const registry = new Map();
   const byClass = new Map();
-  // A clock that starts at zero is not a browser's clock, and the page reads
-  // Date.now() to space its button transitions: with now === 0 the very first
+  // A clock that starts at zero is not a browser's clock, and the space
+  // between the page's button transitions is by Date.now(): with now === 0
+  // the very first
   // press finds "no time has passed since the last one" and waits out the gap,
-  // which a real page never does. Start where a browser would.
+  // which never happens on a real page. Start where a browser would.
   const clock = {now: Date.parse('2026-01-01T00:00:00Z'), queue: []};
   const doc = {};
   const mk = (tag, id) => makeEl(tag, id, doc);
 
   for (const m of html.matchAll(/\bid="([^"]+)"/g)) registry.set(m[1], mk('div', m[1]));
-  // Elements the markup hides to begin with. Whether the help panel is open
+  // Elements hidden in the markup at the start. Whether the help panel is
+  // open
   // determines where the keyboard goes, so getting this wrong would test nothing.
   for (const m of html.matchAll(/\bid="([^"]+)"[^>]*\shidden(?=[\s>])/g)) registry.get(m[1]).hidden = true;
   registry.get('modal-input').tagName = 'INPUT';
@@ -198,9 +202,9 @@ function buildPage({webgl = true, serviceWorker = null, search = '', isolated = 
       setItem: (k, v) => session.set(k, String(v)),
       removeItem: k => session.delete(k),
     },
-    // With no serviceWorker the page's cross-origin-isolation dance resolves
-    // at once and goes straight on to booting the emulator, which is what
-    // every section but the last one needs. The last one passes a stub.
+    // With no serviceWorker the page's cross-origin-isolation dance is over
+    // immediately and the emulator boots, the right start for every section
+    // except the last one. The last one passes a stub.
     navigator: serviceWorker ? {userAgent: 'node', serviceWorker} : {userAgent: 'node'},
     // matches:false is "no hover-capable pointer", i.e. a touch device, which
     // is what this page is for and the branch worth exercising.
@@ -255,8 +259,8 @@ function buildPage({webgl = true, serviceWorker = null, search = '', isolated = 
       api.settle();
       posted.length = 0;
     },
-    // Report to the page what the emulator actually came up with, the way the
-    // emulator does.
+    // Report to the page what the emulator actually came up with, the same
+    // way as from the emulator.
     screen(width, height) {
       api.fireWindow('message', {origin: 'https://infinitemac.org', data: {type: 'emulator_screen', width, height}});
       api.settle();
@@ -291,11 +295,11 @@ const near = (a, b, tol = 1.5) => Math.abs(a - b) <= tol;
 // ---- 1. it runs -------------------------------------------------------------
 const boot = buildPage();
 if (boot.threw) {
-  fail('page initialises', boot.threw.message);
-  console.log('\nFAIL — the page did not run, so nothing below could be checked');
+  fail('page set up', boot.threw.message);
+  console.log('\nFAIL — there is no running page, so nothing below could be checked');
   process.exit(1);
 }
-ok('page initialises', `${boot.glCalls.length} GL calls`);
+ok('page set up', `${boot.glCalls.length} GL calls`);
 
 // ---- 2. a mouse can click the emulator -------------------------------------
 {
@@ -326,7 +330,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
   mouse.down(100, 400, {button: 2});
   mouse.up(100, 400, {button: 2});
   a.settle();
-  check(a.buttons().join(' ') === 'down2 up2', 'the right button goes through as the right button', a.buttons().join(' '));
+  check(a.buttons().join(' ') === 'down2 up2', 'the right button is passed on as the right button', a.buttons().join(' '));
   const menu = a.el('touch-overlay').dispatch('contextmenu', {});
   check(menu.defaultPrevented, 'the browser context menu is suppressed');
 }
@@ -340,7 +344,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
   a.clear();
   finger.cancel(100, 400);
   a.settle();
-  check(a.buttons().join(' ') === 'up0', 'a cancelled gesture releases the button', a.buttons().join(' ') || 'the button stayed down');
+  check(a.buttons().join(' ') === 'up0', 'a canceled gesture releases the button', a.buttons().join(' ') || 'the button is still down');
 
   const b = buildPage();
   b.start(); b.screen(640, 480);
@@ -349,7 +353,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
   b.ctx.document.hidden = true;
   b.fireDoc('visibilitychange', {});
   b.settle();
-  check(b.buttons().join(' ') === 'up0', 'hiding the page releases the button', b.buttons().join(' ') || 'the button stayed down');
+  check(b.buttons().join(' ') === 'up0', 'hiding the page releases the button', b.buttons().join(' ') || 'the button is still down');
 }
 
 // ---- 5. the touch modes ----------------------------------------------------
@@ -364,7 +368,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
   finger.move(VIEW_W / 2 + 30, VIEW_H / 2);
   finger.up(VIEW_W / 2 + 30, VIEW_H / 2);
   a.settle();
-  check(a.buttons().join(' ') === 'down0 up0', 'direct: the button stays down during a finger drag', a.buttons().join(' '));
+  check(a.buttons().join(' ') === 'down0 up0', 'direct: the button is down for all of a finger drag', a.buttons().join(' '));
   check(!!down && near(down.x, 320) && near(down.y, 240 - 12, 1.5),
         'direct: aim sits a little above the fingertip', down ? `(${down.x}, ${down.y})` : 'nothing');
 
@@ -467,7 +471,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
 
   a.clear();
   a.fireDoc('keydown', {code: 'KeyG', key: 'g', target: a.el('modal-input')});
-  check(a.keys().length === 0, 'typing in a field of this page stays in the field', a.keys().join(' '));
+  check(a.keys().length === 0, 'the letters typed in a field of this page are only in the field', a.keys().join(' '));
 
   a.clear();
   a.fireDoc('keydown', {code: 'KeyR', key: 'r', ctrlKey: true, target: {tagName: 'BODY'}});
@@ -484,7 +488,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
   const stuck = a.keys().filter(k => k === '+KeyS').length - a.keys().filter(k => k === '-KeyS').length;
   check(stuck === 0, 'a key held under Command is not left down', a.keys().join(' '));
 
-  // Before the emulator has been started there is nothing to type at.
+  // Before the emulator has been started there is nowhere to type.
   const b = buildPage();
   b.fireDoc('keydown', {code: 'KeyG', key: 'g', target: {tagName: 'BODY'}});
   check(b.posted.length === 0, 'keys before the machine starts are not queued up', JSON.stringify(b.types()));
@@ -513,7 +517,7 @@ ok('page initialises', `${boot.glCalls.length} GL calls`);
 }
 
 /* ---- 10. what the emulated Mac actually ends up seeing ---------------------
-   The checks above test what the page sends. This one tests what survives.
+   The checks above are for the messages from the page. This one is for what survives.
 
    From updateInputBufferWithEvents() in the emulator's
    src/emulator/common/common.ts: everything queued between two of its input
@@ -570,8 +574,8 @@ function buttonStory(states) {
      would swallow a physical mouse click as well, so it is not this page's
      problem to solve.
 
-     GAPS is the other axis. A check that compares only the SHAPE of the
-     story -- down up down up -- and throws the positions away still reads
+     GAPS is the other axis. A comparison of only the SHAPE of the
+     story -- down up down up -- without the positions would still have
      a release that reached the Mac at the next tap's position as two
      clicks. That is precisely what Direct mode did
      with a gap shorter than BUTTON_GAP_MS: the first tap's release sat in the
@@ -607,7 +611,7 @@ function buttonStory(states) {
                    where[0] === where[1] && where[2] === where[3] &&
                    where[0] !== where[2];
     if (paired) clean++;
-    else broken.push(`${period}ms window, ${gap}ms apart: ${story.join(' ') || 'nothing'}`);
+    else broken.push(`${period}ms window, ${gap}ms apart, ${story.join(' ') || 'nothing'}`);
   }
   check(broken.length === 0, 'two taps are two clicks, each released where it pressed',
         broken.length ? broken.slice(0, 3).join(' | ') : clean + ' window/gap combinations');
@@ -622,18 +626,18 @@ function buttonStory(states) {
   a.settle();
   const m = a.lastMove();
   check(!!m && near(m.x, 400) && near(m.y, 300),
-        'coordinates follow the resolution the emulator reports', m ? `(${m.x}, ${m.y}) of 800x600` : 'nothing');
+        'coordinates are by the resolution of the emulator', m ? `(${m.x}, ${m.y}) of 800x600` : 'nothing');
   const inBounds = a.moves().every(p => p.x >= 0 && p.x < 800 && p.y >= 0 && p.y < 600);
   check(inBounds, 'the pointer is never sent off the emulated screen');
 }
 
 // ---- 12. cross-origin isolation, and the reload it costs --------------------
-/* The page will not request the emulator until it has determined whether it
+/* The emulator is not requested until it is clear whether the page
    will reload, because a reload halfway through downloading a machine and a disk
    image is the one expensive thing on a phone. What must hold:
 
      - with no service worker at all (a file:// copy, a browser without them),
-       the page gives up immediately and boots;
+       it is given up immediately and the page boots;
      - with one, it registers, and reloads exactly once when the worker assumes
        control -- and records that it tried, so a browser that rejects the
        headers is left with a slow page rather than a loop;
@@ -661,7 +665,7 @@ function swStub() {
   const plain = buildPage();
   await turn(); plain.settle();
   check(!!plain.el('mac-iframe').src && plain.reloads.length === 0,
-        'no service worker: the emulator is requested at once, with no reload',
+        'no service worker: the emulator is requested immediately, with no reload',
         plain.el('mac-iframe').src ? 'iframe.src set' : 'iframe never loaded');
 
   const sw = swStub();
@@ -677,7 +681,8 @@ function swStub() {
   check(a.session.get('cythera-mobile-coi-reload') === '1',
         'and records that it tried, so a browser that will not isolate cannot loop');
 
-  // The reload lands in the same tab, so sessionStorage still has "tried".
+  // The reload lands in the same tab, so "tried" is still in
+  // sessionStorage.
   // Whatever the outcome, it must not go round again.
   const again = swStub();
   const b = buildPage({serviceWorker: again, session: a.session});
@@ -692,8 +697,8 @@ function swStub() {
   const c = buildPage({serviceWorker: already, isolated: true});
   await turn(); c.settle();
   check(c.reloads.length === 0 && already.registered.length === 0,
-        'an already-isolated page does nothing', 'no register, no reload');
-  check(!!c.el('mac-iframe').src, 'and boots at once');
+        'nothing happens on an already-isolated page', 'no register, no reload');
+  check(!!c.el('mac-iframe').src, 'and boots immediately');
 
   const offSw = swStub();
   const off = buildPage({serviceWorker: offSw, search: '?coi=0'});

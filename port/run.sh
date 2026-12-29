@@ -17,10 +17,11 @@ export TMPDIR="${TMPDIR:-/tmp}"
 GEN="Unix Makefiles"
 command -v ninja >/dev/null 2>&1 && GEN="Ninja"
 
-# cythera_symbols.txt has the names of the 1877 functions in traces, and is what
-# tools/opcensus.py and tools/pefdisasm.py read. It is not in this repository
+# The names of the 1877 functions in traces are in cythera_symbols.txt, the
+# input of tools/opcensus.py and tools/pefdisasm.py. It is not in this
+# repository
 # -- it was produced once by walking the binary's traceback tables, and
-# is kept outside this repository with the scripts that need it. Point
+# is kept outside this repository with its scripts. Point
 # $CYTHERA_SYMBOLS at it to use it. The port runs perfectly well without it,
 # printing addresses where it would print names, so it is passed only when it
 # is actually present.

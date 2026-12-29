@@ -2,13 +2,13 @@
 //
 // Three harnesses -- decoder_snapshot.mjs, loader_test.mjs and export_test.mjs
 // -- each had a copy of this stub, near-identical but drifted in
-// small ways (one memoised getElementById and the other two looked it up on
+// small ways (one memoized getElementById and the other two looked it up on
 // every call; one stubbed
 // URL.createObjectURL, two took the real URL). All three shared one flaw:
 // getContext() returned null.
 //
-// That was harmless for years, because none of these three checks look at
-// pixels. Then explorer.html gained the animated colour-cycling
+// That was harmless for years, because none of these three checks is
+// about pixels. Then explorer.html gained the animated color-cycling
 // footer scene, which requests a 2D context while the script body is still
 // being evaluated -- so all three began failing at load with
 //
@@ -16,15 +16,16 @@
 //   Cannot read properties of null (reading 'createImageData')
 //
 // while viewer_smoke.mjs kept passing, because its fuller stub has a real
-// context. Three copies meant one fix had to be made three times, so instead
+// context. With three copies the same work had to be done three times, so
+// instead
 // there is now one canvas here and the copies are gone.
 //
 // The context is deliberately thin. It stores the last putImageData and
 // hands it back from getImageData, which is the whole of what the decoders
 // need: they write pixels in and read them out again. Everything that would
-// actually rasterise -- drawImage, fillText, the gradients -- is a no-op,
+// actually rasterize -- drawImage, fillText, the gradients -- is a no-op,
 // because nothing in these harnesses inspects what a browser would have drawn.
-// A check that needs that should use viewer_smoke.mjs's stub, not this one.
+// For that use viewer_smoke.mjs's stub, not this one.
 
 const noop = () => {};
 
@@ -44,7 +45,7 @@ function keepaliveFreeInterval(fn, ms, ...rest) {
   return h;
 }
 
-// A 2D context good enough to decode into. viewer_smoke.mjs imports this too,
+// A 2D context good enough for a decode. viewer_smoke.mjs imports this too,
 // so there is one canvas implementation rather than two that can differ.
 export function makeCanvasContext(cv) {
   const im = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(Math.max(0, w * h * 4)) });
@@ -54,7 +55,7 @@ export function makeCanvasContext(cv) {
     createImageData: (w, h) => im(w, h),
     // putImageData adopts the image's size when the canvas has not been given
     // one, and fillRect and drawImage actually write pixels. That is not
-    // gold-plating: the classic-Mac colour-table decoders (clut, actb, dctb,
+    // gold-plating: the classic-Mac color-table decoders (clut, actb, dctb,
     // mctb, pltt) draw their swatch grids with fillRect and nothing else, so
     // against a no-op they all hashed to the same empty buffer and two
     // different palettes looked identical. Two canvases that differ in this
@@ -83,8 +84,8 @@ export function makeCanvasContext(cv) {
   };
 }
 
-// One element type stands in for every tag. It returns a value for whatever the page requests
-// of it without recording anything, except the 2D context, which is made once
+// One element type stands in for every tag. There is a value for any request from the page,
+// with nothing recorded, except the 2D context, which is made once
 // and kept so that a decode-then-read round trip on the same element works.
 export function makeElement() {
   const el = {
@@ -100,9 +101,9 @@ export function makeElement() {
     querySelector: () => null, querySelectorAll: () => [], focus: noop, click: noop,
     remove: noop, insertBefore: noop, cloneNode: () => makeElement(),
     // <audio>. stopAllViewActivity() pauses whatever a view left playing, so
-    // every harness that changes view reaches these even when it never made a
-    // sound: without them the first render of a view that has audio in it
-    // throws "audio.pause is not a function" before drawing anything.
+    // these are called in every harness with a change of view, even one that
+    // never made a sound: without them the first render of a view with audio
+    // in it throws "audio.pause is not a function" before drawing anything.
     paused: true, currentTime: 0, src: '',
     play() { this.paused = false; return Promise.resolve(); },
     pause() { this.paused = true; },

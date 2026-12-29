@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks mobile.html's undither shader against the viewer it was taken from.
+// Checks mobile.html's undither shader against its original in the viewer.
 //
 //   node utilities/mobile_undither_check.mjs mobile.html explorer.html
 //
@@ -30,11 +30,11 @@ for (const p of [mobilePath, viewerPath]) {
 }
 const mobile = readFileSync(mobilePath, 'utf8');
 // The viewer is read through pageSource() rather than as a file, because the
-// undither block it owns now lives in js/delv-graphics.js and this check reads
-// UD, LINE_REACH and detect() out of it by name. Reading the HTML text alone
+// undither block it owns now lives in js/delv-graphics.js and UD, LINE_REACH
+// and detect() are read out of it here by name. Reading the HTML text alone
 // found nothing and exited 2 the moment the filter moved -- which is the
 // failure page_scripts.mjs exists to prevent, and the reason the rule here is
-// to check what a page runs rather than what its file contains.
+// to check the running code of a page rather than its file.
 const viewer = pageSource(viewerPath);
 
 let failures = 0;
@@ -108,21 +108,21 @@ check(ud.diagonals === false && /a\s*<\s*2/.test(detect), 'two axes, as the view
 
 // ---- the smoother ----------------------------------------------------------
 // checkerNotch is half the pixel and half the mean of its four orthogonal
-// neighbours. It ignores its guide argument, which is why the viewer's
+// neighbors. It ignores its guide argument, which is why the viewer's
 // `passes: 3` computes the same answer three times over.
 check(ud.filter === 'notch', 'the viewer still uses the notch smoother', String(ud.filter));
 check(/0\.5\s*\*\s*c\s*\+\s*0\.5\s*\*/.test(detect), 'the notch is half and half');
-check(/for\s*\(int e = 0; e < 4; e\+\+\)/.test(detect), 'over four orthogonal neighbours');
+check(/for\s*\(int e = 0; e < 4; e\+\+\)/.test(detect), 'over four orthogonal neighbors');
 
 // ---- the stages the page deliberately leaves out ---------------------------
 // mobile.html explains why it leaves these out. If the viewer ever turns
 // one off, that explanation is stale and the shader may be able to gain it.
-check(ud.stray > 0, 'the viewer still does stray-colour repair (the page explains why it does not)',
+check(ud.stray > 0, 'stray-color repair is still in the viewer (the page explains why it is not here)',
       'stray ' + ud.stray);
 check(ud.upscale === 2 && ud.supersample === true,
       'the viewer still supersamples (the page explains why it does not)',
       `upscale ${ud.upscale}, supersample ${ud.supersample}`);
-check(/deliberately not here/.test(mobile), 'the page still explains both');
+check(/deliberately not here/.test(mobile), 'the reasons for both are still on the page');
 
 console.log(failures ? `\nFAIL — ${failures} problem(s)` : '\nundither check: clean');
 process.exit(failures ? 1 : 0);

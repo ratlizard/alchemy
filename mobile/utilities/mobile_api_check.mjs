@@ -8,7 +8,8 @@
 // speed values -- is defined by that project, not by this one. Nothing checked
 // it, and three things had drifted: the "pause" query parameter (it is
 // "paused", so the emulator never started paused), emulator_mute and
-// emulator_set_volume (no such messages; the button did nothing), and a speed
+// emulator_set_volume (no such messages, and a button without effect), and a
+// speed
 // control that displayed raw numbers as though they were multipliers.
 //
 // So this reads the four files in the checked-out repo that define the
@@ -126,7 +127,7 @@ function run({webgl = true} = {}) {
   const byClass = new Map();
   for (const m of html.matchAll(/\bid="([^"]+)"/g)) registry.set(m[1], makeEl('div', m[1]));
 
-  // Windows and their parts, which the page finds with querySelector.
+  // Windows and their parts, found on the page with querySelector.
   for (const winId of ['hud-dpad', 'hud-actions']) {
     const win = registry.get(winId);
     for (const cls of ['drag-handle', 'resize-handle', 'mode-toggle', 'btn-grid', 'gesture-area']) {
@@ -180,14 +181,16 @@ function run({webgl = true} = {}) {
   const docListeners = new Map();
   const store = new Map();
   const session = new Map();
-  // A clock the checks drive. Nothing fires unless a check advances it, as
+  // A clock driven from the checks. Nothing fires unless a check advances
+  // it, as
   // before -- but the page now coalesces pointer moves to one a frame and
   // spaces its button transitions in milliseconds, so there has to be a clock
   // to read. See the note on BUTTON_GAP_MS in the page.
-  // A clock that starts at zero is not a browser's clock, and the page reads
-  // Date.now() to space its button transitions: with now === 0 the very first
+  // A clock that starts at zero is not a browser's clock, and the space
+  // between the page's button transitions is by Date.now(): with now === 0
+  // the very first
   // press finds "no time has passed since the last one" and waits out the gap,
-  // which a real page never does. Start where a browser would.
+  // which never happens on a real page. Start where a browser would.
   const clock = {now: Date.parse('2026-01-01T00:00:00Z'), queue: []};
   const schedule = (fn, ms) => { clock.queue.push({fn, at: clock.now + (ms || 0), id: clock.queue.length + 1}); return clock.queue.length; };
   const cancel = id => { const t = clock.queue.find(t => t.id === id); if (t) t.cancelled = true; };
@@ -215,7 +218,7 @@ function run({webgl = true} = {}) {
     // resolves immediately and goes straight on to booting the emulator.
     // mobile_coi_check.mjs is what drives that path with one present.
     navigator: {userAgent: 'node'},
-    // The page checks whether this device has a hover-capable pointer, to determine
+    // On the page there is a test for a hover-capable pointer, to determine
     // whether a drag exists at all. Answering "no" here is the honest stub:
     // node is not a mouse, and it exercises the touch branch, which is the one
     // that matters and the one that was wrong.
@@ -263,8 +266,8 @@ function run({webgl = true} = {}) {
       }
       clock.now = until;
     },
-    // A symbol that is not there is a finding, not a crash: this harness has
-    // to be able to report on a page that predates the structure it expects.
+    // A symbol that is not there is a finding, not a crash: there must be a
+    // report here even for a page older than the expected structure.
     peek: n => { try { return ctx.__peek(n); } catch (e) { return undefined; } },
     fireWindow: (t, ev) => fire(winListeners, t, ev),
     fireDoc: (t, ev) => fire(docListeners, t, ev),
@@ -277,8 +280,8 @@ function Array_() {}
 
 // ---- 1. it runs, with and without WebGL ------------------------------------
 const app = run({webgl: true});
-if (app.threw) { fail('page throws with WebGL', app.threw.message); }
-else ok('page initialises with WebGL', `${app.glCalls.length} GL calls`);
+if (app.threw) { fail('an exception on the page with WebGL', app.threw.message); }
+else ok('page set up with WebGL', `${app.glCalls.length} GL calls`);
 
 const noGl = run({webgl: false});
 if (noGl.threw) {
@@ -287,7 +290,7 @@ if (noGl.threw) {
   // Unguarded at the top level, the shader block would let a null
   // context kill the script before a single control was wired up.
   const filter = noGl.registry.get('filter-toggle');
-  ok('page initialises without WebGL',
+  ok('page set up without WebGL',
      filter.classList.contains('disabled') ? 'filter marked unavailable' : 'no crash');
   if (!filter.classList.contains('disabled')) fail('WebGL fallback', 'filter button was not disabled');
 }
@@ -297,7 +300,7 @@ if (noGl.threw) {
   const a = run();
   a.registry.get('start-overlay').dispatch('pointerdown', {});
   if (a.posted.length) fail('start before load', `${a.posted.length} messages were sent into the void`);
-  else ok('start before load', 'messages held until the emulator reports in');
+  else ok('start before load', 'messages held until the emulator is ready');
 
   a.fireWindow('message', {origin: 'https://infinitemac.org', data: {type: 'emulator_loaded'}});
   a.tick(300);      // the press and its release are deliberately spaced
@@ -339,7 +342,7 @@ if (noGl.threw) {
     ok('pointercancel releases the key', seq.join(' → '));
   else fail('pointercancel releases the key', JSON.stringify(seq));
 
-  // Hiding the page must not leave a direction held: in Cythera that is a
+  // A direction must not be held on a hidden page: in Cythera that is a
   // character who walks until something stops them.
   a.posted.length = 0;
   btn.dispatch('pointerdown', {});
@@ -356,7 +359,7 @@ if (!app.peek('GESTURES') || !app.peek('recogniseGesture')) {
 } else {
   const gestures = app.peek('GESTURES');
   const recognise = app.peek('recogniseGesture');
-  // Exhaustive over every stroke of up to four turns. The recogniser never
+  // Exhaustive over every stroke of up to four turns. The recognizer never
   // emits the same direction twice in a row, so neither does this.
   const strokes = [];
   (function build(prefix) {
@@ -427,7 +430,7 @@ if (!app.peek('GESTURES') || !app.peek('recogniseGesture')) {
 
   const codes = [...new Set(a.posted.filter(p => p.msg.code).map(p => p.msg.code))];
   const unknown = codes.filter(c => !ADB_KEYS.has(c));
-  if (unknown.length) fail('key codes', 'not in the ADB map: ' + unknown.join(', '));
+  if (unknown.length) fail('key codes', 'not in the ADB map, ' + unknown.join(', '));
   else ok('key codes', `${codes.length} codes, all understood by Basilisk II`);
 
   // Every key the gesture and typing paths can produce, too.
@@ -449,7 +452,7 @@ if (!app.peek('buildEmbedUrl')) {
     const url = new URL(m[0].replace(/&amp;/g, '&'));
     const params = [...url.searchParams.keys()];
     const unknown = params.filter(p => !QUERY_PARAMS.has(p));
-    if (unknown.length) fail('query parameters', 'run-def.ts does not read: ' + unknown.join(', '));
+    if (unknown.length) fail('query parameters', 'not in run-def.ts, ' + unknown.join(', '));
     else ok('query parameters', params.join(', '));
     if (url.searchParams.get('paused') !== 'true') fail('paused parameter', 'the emulator will not start paused');
   }
@@ -457,7 +460,7 @@ if (!app.peek('buildEmbedUrl')) {
   const url = new URL(app.peek('buildEmbedUrl')(2));
   const params = [...url.searchParams.keys()];
   const unknown = params.filter(p => !QUERY_PARAMS.has(p));
-  if (unknown.length) fail('query parameters', 'run-def.ts does not read: ' + unknown.join(', '));
+  if (unknown.length) fail('query parameters', 'not in run-def.ts, ' + unknown.join(', '));
   else ok('query parameters', params.join(', '));
   if (url.searchParams.get('paused') !== 'true') fail('paused parameter', 'the emulator will not start paused');
   else ok('paused parameter', 'spelled the way run-def.ts reads it');
@@ -477,7 +480,7 @@ if (!app.peek('SPEEDS')) {
 } else {
   const speeds = app.peek('SPEEDS');
   const wrong = speeds.filter(([v, label]) => MACEMU_SPEEDS.get(v) !== label);
-  if (wrong.length) fail('speed labels', wrong.map(([v, l]) => `${v} shown as "${l}", emulator calls it "${MACEMU_SPEEDS.get(v)}"`).join('; '));
+  if (wrong.length) fail('speed labels', wrong.map(([v, l]) => `${v} shown as "${l}", "${MACEMU_SPEEDS.get(v)}" in the emulator`).join('; '));
   else ok('speed labels', speeds.map(([, l]) => l).join(', '));
   const missing = [...MACEMU_SPEEDS.keys()].filter(v => !speeds.some(([s]) => s === v));
   if (missing.length) fail('speed coverage', 'not offered: ' + missing.join(', '));

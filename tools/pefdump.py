@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# COPY. The canonical file is tools/pefdump.py in the disassembly toolkit these
-# scripts came out of, which is kept outside this repository; fix it there
+# COPY. The canonical file is tools/pefdump.py in the disassembly toolkit of these
+# scripts, kept outside this repository; fix it there
 # and re-copy. This repository is retired, so this copy exists only so
 # port/ can run standalone -- do not edit it to diverge.
-# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 5a32fff98c8b93293f70c7c63952da53eda4047e2943d9ab369a4062eb73400f.
+# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 ab9f768bfac28e079aef40dc0912660b08c750873d0b72b6c9c11f23d1ca9d9c.
 """Dump a PEF (Preferred Executable Format) container's structure.
 
     python3 tools/pefdump.py build/extract/Cythera.data [--symbols]
@@ -84,7 +84,8 @@ def main():
           f"exports: {h['exportedSymbolCount']}; "
           f"reloc sections: {h['relocSectionCount']}")
 
-    # Imported library table follows the 56-byte loader header.
+    # After the 56-byte loader header is the table of imported
+    # libraries.
     libs = []
     lo = base + 56
     for i in range(h['importedLibraryCount']):

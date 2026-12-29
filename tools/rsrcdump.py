@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# COPY. The canonical file is tools/rsrcdump.py in the disassembly toolkit these
-# scripts came out of, which is kept outside this repository; fix it there
+# COPY. The canonical file is tools/rsrcdump.py in the disassembly toolkit of these
+# scripts, kept outside this repository; fix it there
 # and re-copy. This repository is retired, so this copy exists only so
 # port/ can run standalone -- do not edit it to diverge.
-# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 3f3160db6c20b62714c92ab8016a8d31ab6e18d78fe29abfc47669a6c0caef69.
-"""Inventory a classic Mac resource fork: types, counts, total sizes."""
+# Verify with tools/check_copies.sh ($CYTHERA_TOOLS). Source sha256 8f256732b04dd91b019d16799b9a396a4ade68f16386127e142735dcb0baf159.
+"""Inventory a classic Mac resource fork, with types, counts, total sizes."""
 import struct, sys, collections
 
 def main():
@@ -28,7 +28,7 @@ def main():
             ids.append(rid)
         rows.append((rtype.decode('mac-roman', 'replace'), cnt, total,
                      min(ids), max(ids)))
-    print(f"data fork region: {dat_len} bytes; map: {map_len} bytes; "
+    print(f"data fork region, {dat_len} bytes, map, {map_len} bytes, "
           f"{ntypes} types")
     print(f"{'type':<6}{'count':>6}{'bytes':>10}   id range")
     for t, c, tot, lo, hi in sorted(rows, key=lambda r: -r[2]):

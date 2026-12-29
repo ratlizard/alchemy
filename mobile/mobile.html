@@ -114,7 +114,7 @@
            browser's arrow on top of it there are two pointers in two places.
            It is hidden while the pointer maps straight onto the screen, and
            shown again in Pan View, where the emulated cursor stays on the
-           crosshair and the real one is what you drag the view with. */
+           crosshair and the real one drags the view. */
         #touch-overlay.active { pointer-events: auto; cursor: none; }
         #touch-overlay.active.pan-cursor { cursor: grab; }
         #touch-overlay.active.pan-cursor.panning { cursor: grabbing; }
@@ -127,7 +127,7 @@
         }
         #hud-layer.active { opacity: 1; }
         /* With a keyboard and a mouse the two floating windows are in the way
-           rather than in use. The settings panel stays: it is what brings
+           rather than in use. The settings panel is still there: it is the way to bring
            them back. */
         #hud-layer.controls-hidden .hud-window { display: none; }
  
@@ -235,10 +235,10 @@
         #modal-buttons .btn { flex: 1; padding: 10px 0; }
 
         /* The card that appears when this page is holding a disk image: from
-           explorer.html, from the file picker, or from a file dropped
+           explorer.html, from the file picker, or from a drop of a file
            anywhere but the screen. It sits at the bottom so the drag to the
            screen above it is short and upward, and it is deliberately not a
-           modal -- the emulator has to stay droppable while it is up. */
+           modal -- a drop onto the emulator must still work while it is up. */
         #disk-card {
             position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
             z-index: 1600; background: rgba(59, 0, 0, 0.97); border: 2px solid #8B6914;
@@ -343,7 +343,7 @@
                 <div class="btn settings-btn" id="filter-toggle"><span class="emoji">📺</span>Crisp</div>
                 <div class="btn settings-btn" id="pause-btn"><span class="emoji">⏸️</span>Pause</div>
                 <div class="btn settings-btn" id="speed-btn"><span class="emoji">⚡</span>4x</div>
-                <!-- Until October 2026 a button here, labelled "Audio", sent
+                <!-- Until October 2026 a button here, labeled "Audio", sent
                      emulator_mute / emulator_set_volume. Neither exists: the
                      embed API is emulator_pause/unpause, mouse, key and
                      load_disk, and there is no volume setting. The messages
@@ -372,10 +372,10 @@
             <h3>Moving and acting</h3>
             <p>The two floating windows are the numeric keypad and Cythera's action keys. Drag a
             window by its <b>≡</b> header, resize it from the corner, or press <b>Gestures</b> in
-            its header to swap the buttons for a thumb control. The settings panel moves the same
-            way — drag its <b>≡</b> bar to put it somewhere it is not in the way, or tap the bar
+            its header to swap the buttons for a thumb control. Move the settings panel in the same
+            way. Drag its <b>≡</b> bar to put it somewhere it is not in the way, or tap the bar
             to fold it down to a strip. <b>Pads</b> hides both floating windows, for when you
-            are using a keyboard; <b>Reset</b> puts everything back where it started.
+            are using a keyboard. <b>Reset</b> puts everything back where it started.
             Where you leave them is remembered on this device.</p>
             <ul id="gesture-legend"></ul>
 
@@ -388,8 +388,8 @@
 
             <h3>Mouse and keyboard</h3>
             <p>A mouse already points, so it is always Direct — the pointer inside the Mac
-            follows yours, including while no button is down, and both buttons go through as
-            themselves. Trackpad means nothing to a mouse and is ignored by one; Pan View still
+            follows yours, including while no button is down, and both of its
+            buttons are passed on. Trackpad is for fingers alone. Pan View still
             applies, and there a drag moves the view. The <b>scroll wheel zooms</b>, which is the
             desktop half of the pinch.</p>
             <p>Your keyboard is passed straight to the emulated Mac, so Cythera's numeric keypad
@@ -402,35 +402,35 @@
             <p><b>Crisp</b> shows the emulator's pixels, unaltered. <b>Undith</b> runs the
             same undither <a href="explorer.html">the data viewer</a> uses on the
             game's artwork. Mac OS draws a shade it has no palette entry for as a checkerboard
-            of two colours it does have; this reads that pattern back as the tone it was
-            standing in for, and can distinguish it from linework, so a one-pixel highlight
-            survives where a blur would have taken it. It needs WebGL.</p>
+            of two of its colors. Here that pattern is read back as the intended tone and kept
+            apart from linework, so a one-pixel highlight
+            survives, as it would not after a blur. WebGL is required.</p>
 
             <h3>Loading your own Cythera</h3>
             <p><b>Open</b> is for a file on this device — a disk image, an
             <code>.hqx</code>, anything. So does dropping a file anywhere on this page, and so
             does <b>Send that disk to mobile.html</b> in the data viewer, which hands over an
             edited archive as a disk without going through your Downloads folder at all. Whichever
-            way it comes, it lands in a card at the bottom of the screen with one step left:
+            way it comes, it lands in a card at the bottom of the screen. The one step left is to
             <b>drag the card onto the screen</b>.</p>
             <p><b>File</b> is the one that works on a phone. It hands the whole window to the
             emulator's page for a moment so you can tap its <b>Load File</b> control, which
-            opens your Files app. Nothing restarts and nothing running is lost. The file has to
-            be saved to the device first, which is what <b>Save the file</b> on the card is for —
-            the Mac's picker reads your file system, not this page's memory.</p>
-            <p>Why the detour, rather than this page simply loading the file: the emulator will
-            take a disk from a URL, but infinitemac.org's server is what fetches that URL, not
-            your browser, so it can never see a file on your device. The only other route is a
-            real drop onto the emulator, and a drop goes to the page being dropped on, which
-            is infinitemac.org's and not this one — no page can start that drop for you, and on a
+            opens your Files app. Nothing restarts and nothing running is lost. Save the file to the device first
+            with <b>Save the file</b> on the card, because
+            the Mac's picker is for your file system, not this page's memory.</p>
+            <p>The detour is there because this page cannot simply load the file. The emulator can
+            use a disk from a URL, but the download is made on infinitemac.org's server, not
+            in your browser, so a file on your device is out of its reach. The only other route is a
+            real drop onto the emulator, and only you can make
+            that drop, because the emulator is on infinitemac.org's page and not on this one. On a
             touch screen there is no drag to start. So the file picker inside the emulator is the
             door, and this page's job is to get you to it.</p>
             <p><b>Drag a file onto the emulator</b> — a disk image (<code>.dsk</code>,
             <code>.img</code>, <code>.iso</code>) mounts, and anything else, including the
             <code>Cythera.hqx</code> and <code>Cythera&nbsp;Data.hqx</code> in this project's
             <code>sources/</code> folder, is copied into the emulated Mac's <i>Downloads</i>
-            folder for StuffIt Expander to unpack. This is a desktop-only path: it is the
-            emulator's file drop, and phones have nothing to drag with.</p>
+            folder for StuffIt Expander to unpack. This is for desktops only, because
+            on a phone there is no way to drag a file.</p>
             <p><b>Disk</b> loads a disk image from a URL. The URL has to be reachable from the
             public internet, because infinitemac.org's server fetches it in ranges — it is not
             your browser doing the download, so a <code>file://</code> path or a private address
@@ -443,23 +443,23 @@
             as a <code>.dsk</code> disk image. Drag that onto the emulator, then press
             <b>Install</b> in this panel. There is an AppleScript on the disk as well as the archive;
             Install types at the emulated Finder — no pointer, so nothing depends on where the
-            windows are — until Script Editor is running it, and the script finds the folder
-            holding the Cythera application on any mounted disk, replaces the
-            <code>Cythera Data</code> in it, and starts the game. The whole thing is about forty
+            windows are — until it is running in Script Editor. The folder with the Cythera
+            application is then found on any mounted disk, its <code>Cythera Data</code> is
+            replaced, and Cythera starts. The whole thing is about forty
             seconds, and the toast shows how far it has got.</p>
-            <p>It types, so leave the Finder in front while it runs; the keystrokes go to whatever
+            <p>Leave the Finder in front while it runs, because the keystrokes are typed into whatever
             is frontmost. If you would rather do it by hand, everything it does is a drag from
             the export disk's window into the game's folder, and the script is readable — open
             <b>Install and Play</b> on the disk and Script Editor shows it. Mac OS may say it
-            could not rebuild the export disk's desktop file; the disk is read-only, that is what
-            it does, and the files are fine.</p>
+            could not rebuild the export disk's desktop file. That is normal for a read-only
+            disk, and the files are fine.</p>
 
             <h3>The URL</h3>
-            <p>This page reads <code>?cdrom=</code>, <code>?disk=</code>, <code>?machine=</code>
-            and <code>?speed=</code>, so a particular build of the game can be bookmarked. Your
+            <p>The address can have <code>?cdrom=</code>, <code>?disk=</code>, <code>?machine=</code>
+            and <code>?speed=</code> in it, so a particular build of the game can be bookmarked. Your
             window layout and settings are remembered on this device.
             <code>?handoff=1</code> is what the data viewer's <b>Send that disk to mobile.html</b>
-            opens: it collects the disk image that page left for this one and puts it in the
+            opens. The disk image from that page is then in the
             card at the bottom of the screen.</p>
         </div>
     </div>
@@ -513,14 +513,14 @@
 
          src/embed-types.ts                  the message types, both directions
          src/defs/run-def.ts                 the iframe query parameters
-         src/emulator/common/key-codes.ts    the key codes an emulator accepts
+         src/emulator/common/key-codes.ts    the key codes for an emulator
          src/emulator/common/emulators.ts    the speed values and their names
 
        `node utilities/mobile_api_check.mjs` re-reads those four files and
        fails if this page sends anything they do not define. That check was
        written because three things here had quietly drifted out of the API:
        a misspelled query parameter, two messages that do not exist, and a
-       speed control labelled with numbers that mean something else.
+       speed control labeled with numbers that mean something else.
     ====================================================================== */
 
     const iframe = document.getElementById('mac-iframe');
@@ -537,7 +537,7 @@
     const DEFAULT_CDROM = 'https://gardenmirror.oldapplestuff.com/games/cythera_infinitemac.dsk';
     // Basilisk II's speed table, copied from MACEMU_SPEED_CONFIG. The old
     // control cycled [-2,-1,0,1,2] and printed the raw number, so it offered
-    // "Spd: -1" for what the emulator calls All Out, "Spd: 2" for 4x, and hid
+    // "Spd: -1" for the emulator's All Out, "Spd: 2" for 4x, and hid
     // 8x/16x/32x entirely.
     const SPEEDS = [[-2,'Default'], [0,'1x'], [1,'2x'], [2,'4x'], [3,'8x'], [4,'16x'], [5,'32x'], [-1,'All Out']];
     const PREFS_KEY = 'cythera-mobile';
@@ -567,8 +567,8 @@
 
     /* ---- SharedArrayBuffer, and the reload that buys it -------------------
        `coi-serviceworker.js` explains what this is for, with the
-       measurements: without cross-origin isolation the emulator runs at about
-       1/30th of its speed, and that is the whole of why this page felt slower
+       measurements: without cross-origin isolation the emulator's speed is about
+       1/30th of normal, and that is the whole of why this page felt slower
        than infinitemac.org itself. The worker adds the two headers that this
        origin cannot otherwise send.
 
@@ -640,8 +640,8 @@
         // unpausing something that had never been paused.
         u.searchParams.set('paused', 'true');
         // The undither needs the frames, and the frames are also the
-        // only place the emulator states the resolution it actually came up
-        // with. They are not free: a whole screen is copied across origins on
+        // only source for the emulator's actual resolution. They are not
+        // free: a whole screen is copied across origins on
         // every drawn frame. The parameter is read once at boot, so switching
         // it with the filter would mean restarting the Mac to change a display
         // setting -- a worse trade than the copies.
@@ -658,7 +658,7 @@
            Passing a WIDTHxHEIGHT instead makes screenSize an object rather
            than the string "embed", the bezel becomes an ordinary one, and that
            control is rendered and tappable. Nothing else about the machine
-           changes: the emulator comes up at exactly the size requested, which
+           changes: the emulator's size is exactly the one requested, which
            is the size this page was going to be given anyway.
 
            What does change is the layout INSIDE the iframe, and it is
@@ -666,7 +666,7 @@
            (w+22) x (h+22) and the screen sits 11px inside it. positionIframe()
            below shifts the iframe by that much so the emulated screen still
            lands exactly on #scale-target, and the controls -- which hang below
-           the frame -- are clipped until the File button shows them. */
+           the frame -- are clipped until a press of the File button. */
         u.searchParams.set('screenSize', baseWidth + 'x' + baseHeight);
         u.searchParams.set('settings', JSON.stringify({
             swapControlAndCommand: false,
@@ -750,8 +750,8 @@
     // mapped to the wrong place on the emulated screen.
     const baseWidth = 640;
     const baseHeight = Math.round(baseWidth * (window.innerHeight / window.innerWidth));
-    // What the machine actually came up with. It starts as the size that was
-    // requested and is corrected by the first frame the emulator reports.
+    // The machine's actual size. It starts as the requested size and is
+    // corrected by the emulator's first frame.
     let screenWidth = baseWidth, screenHeight = baseHeight;
     let cssScale = 1;
     scaleTarget.style.width = `${baseWidth}px`;
@@ -764,7 +764,7 @@
        infinite-mac's Load File control exist, and it also gives its
        ScreenFrame an ordinary bezel: measured across six iframe sizes, the
        frame is always (screen + 22) square with the screen 11px inside it, and
-       the frame is left-anchored and vertically centred. So the iframe is made
+       the frame is left-anchored and vertically centered. So the iframe is made
        exactly frame-sized and pulled up and left by 11, which puts the
        emulated screen on #scale-target's origin -- the same pixel-for-pixel
        mapping the coordinate arithmetic has always assumed, unchanged.
@@ -915,7 +915,8 @@
         pendingMove = {x: x, y: y};
         // While a button transition is queued the wire is reserved for it: a move
         // sent now would land in the transition's sync window and be the
-        // position it is applied at. The newest position is kept, and pump
+        // position of the transition. The newest position is kept, and
+        // pump
         // sends it once the outbox is empty again.
         if (buttonOutbox.length) return;
         // One move per frame, and it is the newest position that goes. Sending every
@@ -959,8 +960,9 @@
         if (pendingMove) moveMouse(pendingMove.x, pendingMove.y);
     }
 
-    // Every key this page can send, so that a key held when the page is hidden
-    // or a pointer is cancelled can be released. A movement key stuck down in
+    // Every possible key of this page, so that a key held when the page is
+    // hidden or a pointer is canceled can be released. A movement key stuck
+    // down in
     // Cythera means the character walks on and on, which is the single most
     // annoying way for a touch control to fail.
     const heldKeys = new Set();
@@ -988,9 +990,9 @@
     }
 
     // Windows Drag/Resize/Toggles
-    // Pointer events rather than touch events: the same code now works with a
-    // mouse, so the windows can be arranged on a desktop too -- they could only
-    // ever be moved by a finger. Pointer capture also means a fast drag that
+    // Pointer events rather than touch events: with them a mouse works too, so
+    // the windows can be arranged on a desktop, not only by a finger. Pointer
+    // capture also means a fast drag that
     // outruns the handle goes on instead of stopping dead.
     const hudWindows = [];
     document.querySelectorAll('.hud-window').forEach(win => {
@@ -1074,7 +1076,7 @@
             if (win.id === 'hud-actions') resizeGestureCanvas();
             // A dragging finger that leaves the joystick still has to stop the
             // character; releasing every held key when the mode changes is the
-            // cheap way to be sure nothing is left down.
+            // cheap way to leave nothing down.
             stopMovement();
             releaseAllKeys();
         } else { btnGrid.style.display = 'grid'; gestureArea.style.display = 'none'; }
@@ -1088,7 +1090,8 @@
         const y = Math.max(0, Math.min(window.innerHeight - Math.min(h, window.innerHeight), top));
         win.style.left = `${x}px`; win.style.top = `${y}px`;
         win.style.bottom = 'auto'; win.style.right = 'auto';
-        // The settings panel is centred with a transform until it is moved.
+        // The settings panel is centered with a transform until it is
+        // moved.
         win.style.transform = 'none';
     }
 
@@ -1190,15 +1193,15 @@
        "DRU" is down, then right, then up, which is the shape of a U -- and
        matched against this table, most specific first.
 
-       ORDER IS THE WHOLE POINT. Until October 2026 the tests ran with the loosest one
+       ORDER IS THE WHOLE POINT. Until October 2026 the tests were in order with the loosest one
        third, so `dirs.includes("DR")` claimed LOOK before USE ("DRU") or CAST
        ("LDR") were ever considered, and both of those gestures were dead: you
-       drew a U and the game looked at something. Anything matching a longer
+       drew a U and the result was a look at something. Anything matching a longer
        shape has to be tested before the shorter shape it contains, and TALK
        ("RDL") before CAST, which also accepts a bare "DL".
 
        The help panel's legend is generated from this same array, so a gesture
-       cannot be listed but unrecognised, or recognised but undocumented. */
+       cannot be listed but unrecognized, or recognized but undocumented. */
     const GESTURES = [
         { key: 'KeyA', name: 'Attack', hint: 'tap',                     tap: true },
         { key: 'KeyG', name: 'Get',    hint: 'swipe up',                match: d => d === 'U' || d === 'LU' || d === 'RU' },
@@ -1291,8 +1294,8 @@
          3  detail  re-sharpen what the blend softened
 
        Two stages of the viewer's pipeline are deliberately not here. Stray
-       colour repair looks for isolated pixels whose HUE is wrong -- palette
-       quantisation accidents in the artwork, which an emulator's framebuffer
+       color repair looks for isolated pixels whose HUE is wrong -- palette
+       quantization accidents in the artwork, which an emulator's framebuffer
        does not have. The 2x guided upscale-and-supersample buys tonal depth
        by inventing sub-pixel samples, at four times the pixels, and the
        viewer then pulls undithered pixels back off it again by (1-w); on a
@@ -1302,7 +1305,7 @@
        the viewer computes the same result three times.
 
        The old filter was a 3x3 box blur that fired only where all four
-       neighbours differed -- the same shape as the one the viewer deleted for
+       neighbors differed -- the same shape as the one the viewer deleted for
        "pushing pixels off the palette". This one sorts every pixel into
        dither or drawn linework, and leaves the
        linework alone. */
@@ -1310,13 +1313,14 @@
 
     const gl = glCanvas.getContext('webgl', {alpha: false, antialias: false, depth: false});
 
-    const VS = `attribute vec2 a_position; varying vec2 v_texCoord;
+    const VS = `attribute vec2 a_position;
+      varying vec2 v_texCoord;
         void main() { v_texCoord = a_position * 0.5 + 0.5; gl_Position = vec4(a_position, 0.0, 1.0); }`;
 
     // The first row of a frame is the top one; the emulator's screen is drawn the same
     // way, so only the pass that reaches the display flips it.
     // CLAMP_TO_EDGE would repeat the edge pixel into the average; the viewer
-    // leaves an out-of-range neighbour out of the count instead. `inside()` is
+    // leaves an out-of-range neighbor out of the count instead. `inside()` is
     // that rule, and with it the two give the same result at the border as
     // well as in the middle.
     const GLSL_INSIDE = `bool inside(vec2 uv) { return uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0; }`;
@@ -1380,8 +1384,8 @@
                 d = clamp((u_sens - coh) * 8.0, 0.0, 1.0) * smoothstep(1.5, 5.0, m);
             }
 
-            // A pixel whose whole neighbourhood is one colour has nothing to
-            // undither, whatever the residuals are.
+            // There is nothing to undither in a pixel with a whole
+            // neighborhood of one color, whatever the residuals are.
             bool uniformArea = true;                 // "flat" is a reserved word
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++) {
@@ -1392,7 +1396,7 @@
             if (uniformArea) d = 0.0;
 
             // The checkerboard notch: half the pixel, half its four orthogonal
-            // neighbours. It removes one frequency and leaves the rest alone.
+            // neighbors. It removes one frequency and leaves the rest alone.
             vec3 n4 = vec3(0.0); float n4cnt = 0.0;
             for (int e = 0; e < 4; e++) {
                 vec2 off = e == 0 ? vec2(px.x, 0.0) : e == 1 ? vec2(-px.x, 0.0)
@@ -1430,7 +1434,7 @@
     /* Until October 2026 all of this ran unguarded at the top level, so on a browser
        without WebGL -- or with it blocked, or with too many live contexts --
        getContext returned null and the script died before it had installed a
-       single input handler. The page came up as a dead emulator with no
+       single input handler. The result was a dead emulator with no
        controls at all. A display filter must not be able to do that. */
     let texSrc = null, texMean = null, texRes = null, fboMean = null, fboRes = null;
     let progMean = null, progDetect = null, progDetail = null, fboType = null;
@@ -1453,7 +1457,7 @@
                 gl.bindAttribLocation(prog, 0, 'a_position');
                 gl.linkProgram(prog);
                 if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
-                    throw new Error(gl.getProgramInfoLog(prog) || 'program link failed');
+                    throw new Error(gl.getProgramInfoLog(prog) || 'the shaders could not be linked');
                 return prog;
             };
             progMean = link(FS_MEAN);
@@ -1621,8 +1625,8 @@
     const pauseBtn = document.getElementById('pause-btn');
     onTap(pauseBtn, () => {
         isPaused = !isPaused;
-        // A paused emulator cannot receive a keyup or a mouseup, so let go of
-        // everything before it stops listening.
+        // A keyup or a mouseup is lost on a paused emulator, so let go of
+        // everything before the pause.
         if (isPaused) releaseEverything();
         post({ type: isPaused ? 'emulator_pause' : 'emulator_unpause' });
         pauseBtn.innerHTML = isPaused ? '<span class="emoji">▶️</span>Play' : '<span class="emoji">⏸️</span>Pause';
@@ -1634,7 +1638,7 @@
     const modalEl = document.getElementById('modal-confirm');
     const modalInput = document.getElementById('modal-input');
     let modalOnOk = null;
-    // These listeners are added a single time, here. Adding and removing a pair of listeners per call meant the
+    // These listeners are added a single time, here. With a pair of listeners added and removed per call, the
     // buttons behaved differently depending on how the dialog was opened, and
     // could not be reached from a keyboard at all.
     function closeModal() { modalEl.hidden = true; modalOnOk = null; }
@@ -1685,7 +1689,8 @@
         });
     });
 
-    // Fullscreen replaces a button that used to claim to control the volume.
+    // Fullscreen is in the place of an old button with a false claim to
+    // control the volume.
     // There is no way for this page to do that: audio is the emulator's
     // in a cross-origin iframe, and the embed API has no message for it.
     const fullscreenBtn = document.getElementById('fullscreen-btn');
@@ -1701,11 +1706,11 @@
 
     // emulator_load_disk accepts a URL, and infinitemac.org's worker is what
     // fetches it (a HEAD for the size, then ranged reads), not this browser.
-    // So a blob: URL made from a local file cannot work, and neither can a
-    // private address -- which is exactly why the local Cythera files are
-    // loaded by dropping them on the emulator instead (see the drop handler).
+    // So a blob: URL made from a local file is useless here, and so is a
+    // private address -- the exact reason for loading the local Cythera files
+    // with a drop on the emulator instead (see the drop handler).
     onTap(document.getElementById('disk-btn'), () => {
-        askModal('Disk image URL to mount.\n\nIt has to be reachable from the public internet: infinitemac.org fetches it, not this browser.',
+        askModal('Disk image URL to mount.\n\nIt has to be reachable from the public internet, because infinitemac.org fetches it and not this browser.',
             url => {
                 if (!url) return;
                 config.cdrom = url;
@@ -1795,7 +1800,7 @@
        both of which are wherever the user last left them, on a screen whose
        size is whatever the phone is. There is nothing to aim at from here.
 
-       So nothing is aimed at. Every step below is a keystroke:
+       So there is no aiming. Every step below is a keystroke:
 
          Command-W, several times   close the Finder's windows, which leaves
                                     the desktop holding the keyboard
@@ -1808,7 +1813,7 @@
 
        and the AppleScript on the disk does the rest -- it finds the folder
        holding the Cythera application on any mounted disk, replaces the data
-       file, and launches the game. explorer.html's buildInstallScript has the
+       file, and launches the game. In explorer.html's buildInstallScript are the
        script and what compiling it against a real Mac OS 7.6 taught.
 
        Nothing here depends on a resolution, a window position or a scroll
@@ -1818,7 +1823,7 @@
        DISK_NAME and SCRIPT_NAME are the same strings explorer.html writes on
        the disk. `mobile_install_check.mjs` reads both pages and fails on any
        difference between them -- two halves of one contract in two files is exactly the
-       arrangement the undither check exists for. */
+       reason for the undither check. */
     const INSTALL_DISK_NAME = 'Cythera Export';
     const INSTALL_SCRIPT_NAME = 'Install and Play';
     // Type-select needs enough to be unambiguous, not the whole name; a
@@ -1860,7 +1865,7 @@
         ['wait', 900],
         ['cmd',  'KeyO'],
         ['wait', 20000],
-        ['note', 'Running it — the game starts by itself.'],
+        ['note', 'Running it. Cythera starts by itself.'],
         ['cmd',  'KeyR'],
     ];
 
@@ -1907,7 +1912,7 @@
         await sleep(INSTALL_KEY_MS);
     }
     /* Typing long text needs pacing, and the reason is in infinite-mac's
-       source. `updateInputBufferWithEvents` sends ONE key event per sync --
+       source. There is ONE key event per sync from `updateInputBufferWithEvents` --
        "currently only one key event can be sent per sync", in its comment --
        and it writes the code into a single slot with the flag set,
        unconditionally. Nothing is dropped on this side (the leftovers stay
@@ -1958,7 +1963,7 @@
          - `display dialog` throws an error for a string of 256 characters or more, which
            is why what it reports is short.
 
-       The script checks the old byte before writing it. A patch is only valid
+       The old byte is checked before it is written. A patch is only valid
        against the exact file it was diffed from; reading one byte proves that,
        and without the check a patch aimed at 1.0.4 would quietly corrupt some
        other build. */
@@ -1972,7 +1977,7 @@
        portrait becomes about five minutes.
 
        The decoder accumulates into a LIST and coerces once at the end.
-       AppleScript strings are immutable, so `d to d & c` in a loop copies the
+       AppleScript strings are immutable, so with `d to d & c` in a loop there is a copy of the
        whole string every time -- quadratic, and on a 68K that is the
        difference between seconds and minutes. `set end of L to c` is constant
        time and `L as string` with empty delimiters is one pass.
@@ -2001,7 +2006,7 @@
     /* How much script one pass may have. Script Editor's script field is a
        classic TextEdit record, and those cap at 32,767 bytes; 7,000 leaves a wide
        margin below that, and a shorter document is also less work for the guest
-       between keystrokes, which is what the pacing above is about. It limits
+       between keystrokes, the reason for the pacing above. It limits
        each pass to a few minutes of typing,
        which is a reasonable unit of "did that work?". A patch longer than one
        pass is split, and between passes the sequence is Command-A then the
@@ -2010,7 +2015,8 @@
 
     const hexOf = a => a.map(b => b.toString(16).padStart(2, '0')).join('');
 
-    // The lines that find the game's folder. Every pass needs them, because
+    // The lines for finding the game's folder. Every pass needs them,
+    // because
     // each pass is a whole script by itself.
     const PATCH_FIND_GAME = [
         'set d to ""',
@@ -2124,7 +2130,7 @@
        the disk image. What it cannot do is put it somewhere the Finder reaches
        in one step: the contents land in The Outside World, under Downloads, in
        a folder named after the zip. So rather than navigate there by
-       type-select and hope, the script searches for it, which is the same
+       type-select and hope, there is a search for it in the script, which is the same
        shape as the patcher and costs about two minutes of typing.
 
        ZIP_FOLDER_NAME is a contract with explorer.html: the zip's name there
@@ -2294,7 +2300,7 @@
     // Which buttons are down inside the emulated Mac. Nothing tracked this, so
     // a gesture the browser claimed -- a system edge swipe, an incoming call,
     // a window losing focus mid-drag -- left the button down for good: in the
-    // Finder, a window dragged forever; in Cythera, an item never let go of.
+    // Finder, a window dragged forever; in Cythera, an item held for good.
     const heldButtons = new Set();
     function pressButton(b) { if (!heldButtons.has(b)) { heldButtons.add(b); mouseButton(b, true); } }
     function releaseButton(b) { if (heldButtons.delete(b)) mouseButton(b, false); }
@@ -2516,18 +2522,19 @@
         zoomAbout(e.clientX, e.clientY, pzScale * Math.exp(-step * 0.002));
     }, { passive: false });
 
-    // The right button goes to the emulated Mac, not to the browser.
+    // A press of the right button is for the emulated Mac, not for the
+    // browser.
     touchOverlay.addEventListener('contextmenu', e => e.preventDefault());
 
     /* ---- A real keyboard -------------------------------------------------
        The emulator is in a cross-origin iframe with #touch-overlay on top of
-       it, so the keyboard focus can never be in it: on a desktop this page had
+       it, so the keyboard focus can never be in it: on a desktop there was
        no keyboard at all beyond the on-screen buttons, and Cythera is a game
        played on the numeric keypad.
 
        Keys go through by `code`, which identifies the physical key, so a Dvorak or
        AZERTY layout comes in as the key in the emulator's table. A code
-       it does not recognise it ignores. */
+       outside the table is ignored. */
     const BROWSER_OWNS = new Set(['F5', 'F11', 'F12']);
     function keyboardGoesToEmulator(e) {
         if (!hudLayer.classList.contains('active')) return false;   // not started yet
@@ -2543,7 +2550,7 @@
     function browserKeepsKey(e) {
         if (BROWSER_OWNS.has(e.key)) return true;
         // Reload, new tab, close, address bar: the browser acts on these
-        // whatever this page does, and forwarding one only leaves a
+        // in any case, and forwarding one only leaves a
         // modifier stuck down inside the emulated Mac.
         return (e.ctrlKey || e.metaKey) && /^Key[RTWNLQ]$/.test(e.code);
     }
@@ -2577,7 +2584,7 @@
        into the machine, StuffIt Expander being right there on the Infinite HD.
 
        That drop has to land on the *iframe*, because it is the iframe's
-       page that handles it. Nothing here can forward a File across origins:
+       page with the handler. Nothing here can forward a File across origins:
        emulator_load_disk in the embed API is given a URL, and infinitemac.org's
        server is what fetches that URL, so a blob: made from a local file is
        useless to it.
@@ -2607,10 +2614,10 @@
     // A drop anywhere outside the emulator would otherwise make the browser
     // navigate away from the page and open the file.
     window.addEventListener('dragover', e => { if (draggingFiles(e)) e.preventDefault(); });
-    // A drop that missed the screen was wasted until October 2026 -- the page showed "drop it
-    // on the Mac screen" and threw the file away, so a near miss cost another
-    // trip to the Downloads folder. It is caught instead: the file goes into
-    // the card below, which is one short drag from the screen.
+    // A drop that missed the screen was wasted until October 2026 -- there was a "drop it on
+    // the Mac screen" message and the file was thrown away, so a near miss cost another
+    // trip to the Downloads folder. It is caught instead: the file is put
+    // into the card below, which is one short drag from the screen.
     window.addEventListener('drop', e => {
         dragDepth = 0;
         touchOverlay.style.pointerEvents = '';
@@ -2637,8 +2644,8 @@
 
        The chip feature-detects itself. Adding a File to the drag data store is
        only allowed while dragstart is running, and a browser that blocks it
-       leaves dataTransfer.types without 'Files' -- in which case the chip shows
-       a message instead of starting a drag that would silently move nothing. Save
+       leaves dataTransfer.types without 'Files' -- in which case there is
+       a message on the chip instead of a drag with nothing in it. Save
        the file is the way through on a touch device, where there is no drag
        at all. */
     const diskCard = document.getElementById('disk-card');
@@ -2650,7 +2657,8 @@
        secondary route and never the instruction a touch user is given. That
        was the wrong way round in the first version of this card. */
     const CAN_DRAG = (() => {
-        // Fails towards touch on purpose. A phone reports no hover and a
+        // A failure counts as touch on purpose. A phone reports no hover
+        // and a
         // coarse pointer, but a touch laptop reports both, and an instruction to
         // drag when you cannot is worse than losing a chip you could have
         // used -- Load it works everywhere either way.
@@ -2700,8 +2708,8 @@
        out of the way of it. The iframe fills the window, this page's overlay and HUD
        stand down, and a banner points to the control to tap. `input.click()` on
        the far side opens the system file picker, which on iOS and Android is
-       the Files app -- the file has to be saved there first, which is what
-       Save the file on the card is for.
+       the Files app -- save the file there first, with
+       Save the file on the card.
 
        There is no reload, so nothing that is already running is lost. That
        is the whole reason the screenSize parameter is set at boot rather than
@@ -2715,7 +2723,7 @@
 
        Measured across six iframe sizes and exact in every one. The ScreenFrame
        is (screen + 22) square with the screen 11px inside it; it is
-       left-anchored and VERTICALLY CENTRED, so making the iframe taller than
+       left-anchored and VERTICALLY CENTERED, so making the iframe taller than
        the frame pushes everything down by half the difference. The control row
        hangs 18px below the screen and is 15px tall. Putting those together,
        with EXTRA of slack below the frame:
@@ -2775,10 +2783,10 @@
     /* Leaving file mode by itself once the picker has been used.
 
        This was the bug: file mode clips the iframe down to the control row, so
-       the Mac's screen is not drawn at all, and the panel covers the rest.
+       the Mac's screen is not drawn at all, and the rest is under the panel.
        Choose a file and NOTHING appears to happen -- the upload is running
        behind an opaque panel with no way out but a Done button nobody should
-       have to hunt for.
+       have to hunt down.
 
        A page cannot see inside the picker. The operating system draws it,
        and the control is in a cross-origin iframe. What it can see is
@@ -2793,7 +2801,8 @@
     function noteFileModeFocus() {
         if (!inFileMode || !filePickerBlurred) return;
         filePickerBlurred = false;
-        // A moment for the picker to hand the file over before the view moves.
+        // A moment for the picker to pass the file on before the view is
+        // moved.
         setTimeout(() => {
             if (!inFileMode) return;
             setFileMode(false);
@@ -2847,7 +2856,7 @@
                 'The strip below is the Mac\u2019s control row. Tap <b>Load File</b> in it and ' +
                 'choose your file \u2014 a disk image mounts, anything else lands in the Mac\u2019s ' +
                 'Downloads folder. Nothing restarts, so whatever is running is safe.' +
-                '<br><br>This panel closes by itself once you have chosen, so you can watch the ' +
+                '<br><br>The panel is gone once you have chosen, so you can watch the ' +
                 'file come in.';
             layOutFileMode();
         } else {
@@ -2892,7 +2901,7 @@
     onTap(document.getElementById('disk-card-dismiss'), releaseDisk);
 
     /* The handoff from explorer.html. Same origin, so the same IndexedDB:
-       these four names are a contract between two pages that cannot see each
+       these four names are a contract between two pages out of sight of each
        other, and utilities/mobile_handoff_check.mjs fails if either side
        changes one. The record is deleted once it is in hand -- it is a
        delivery, not a cache, and explorer.html's stored archive is in
@@ -2939,13 +2948,13 @@
         const n = patchRuns.reduce((a, r) => a + r.now.length, 0);
         askConfirm('Type the change into the game\u2019s Cythera Data?\n\n' +
             n + ' byte(s) in ' + patchRuns.length + ' place(s). It opens Script Editor and runs a ' +
-            'script that checks the old bytes first and stops if they do not match. Leave the ' +
+            'script. The old bytes are checked first, and it stops if they do not match. Leave the ' +
             'Finder in front while it types.', () => runPatch());
     });
-    /* The zip's installer. It is always offered, because this page cannot see
+    /* The zip's installer. It is always offered, because there is no sign here of
        what the emulator has been given -- a file loaded through the Mac's
        picker never passes through here. With nothing unpacked, every step is a
-       no-op and the script reports it. */
+       no-op with a line about it from the script. */
     onTap(document.getElementById('zipinstall-btn'), () =>
         askConfirm('Move the archive from the ' + ZIP_FOLDER_NAME + ' folder into the game\u2019s ' +
             'folder?\n\nLoad the .zip with File \u2192 Load File first. This types a short script ' +
@@ -3009,7 +3018,8 @@
             const r = win.getBoundingClientRect();
             placeWindow(win, r.left, r.top);
         }
-        // Only once it has been moved: until then the element's CSS centres it.
+        // Only once it has been moved: until then the element is centered by
+        // its CSS.
         if (settingsDrawer.style.left) {
             const r = settingsDrawer.getBoundingClientRect();
             placeWindow(settingsDrawer, r.left, r.top);

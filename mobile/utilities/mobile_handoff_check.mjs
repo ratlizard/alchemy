@@ -18,8 +18,8 @@
 //   - **The query parameter must not be `disk`.** mobile.html has read
 //     `?disk=` as the system disk to boot ('Mac OS 7.6' by default) since long
 //     before the handoff existed. Putting the handoff on that parameter sends
-//     the emulator looking for a machine called "handoff", which fails inside the
-//     iframe where this page cannot see it. It was written that way first.
+//     the emulator looking for a machine called "handoff", a failure inside the
+//     iframe, out of this page's sight. It was written that way first.
 //
 //   - **The two stores must be different.** The remembered archive and a disk
 //     on its way to the emulator have opposite lifetimes: one is meant to
@@ -43,9 +43,9 @@
 // sets --screen-controls-display: none. Passing WIDTHxHEIGHT instead makes it
 // an ordinary bezel and the control real.
 //
-//   - **screenSize must stay in the embed URL.** Drop it and the control goes
-//     back to zero size, silently: nothing errors, the button just does
-//     nothing on every touch device.
+//   - **There must always be a screenSize in the embed URL.** Drop it and the
+//     control is of zero size again, silently: there is no error, only a
+//     button without effect on every touch device.
 //   - **The iframe must stay offset by the frame inset.** With a bezel the
 //     screen sits 11px inside a frame of (w+22, h+22), so the iframe is made
 //     frame-sized and pulled up and left by 11 to put the emulated screen back
@@ -69,12 +69,12 @@ const ok = (what, detail) => console.log('  ok   ' + what + (detail ? ' — ' + 
 const check = (cond, what, detail) => cond ? ok(what, detail) : fail(what, detail);
 
 const mobile = pageSource(mobilePath);
-// pageSource is the JavaScript a page runs; the markup needs the file itself.
+// pageSource is the JavaScript of a page; the markup needs the file itself.
 const mobileHtml = readFileSync(mobilePath, 'utf8');
 const viewer = pageSource(viewerPath);
 
 // A crude "give me this function's body" that does not need a parser: from the
-// declaration to the next line that starts at the same indentation.
+// declaration to the next line at the same indentation.
 const sliceFunctionish = (src, decl) => {
   const at = src.indexOf(decl);
   if (at < 0) return null;
@@ -109,10 +109,10 @@ for (const [side, names] of [['explorer.html', viewerSide], ['mobile.html', mobi
   for (const [field, value] of Object.entries(names))
     if (value === null || value === undefined)
       fail(`${side} declares ${field}`, 'not found in the page source');
-if (failures) { console.log('\nFAIL — the names could not be read; nothing else can be checked'); process.exit(1); }
+if (failures) { console.log('\nFAIL — the names could not be read, so nothing else can be checked'); process.exit(1); }
 
 for (const field of ['db', 'version', 'store', 'key'])
-  check(viewerSide[field] === mobileSide[field], `both pages use the same ${field}`,
+  check(viewerSide[field] === mobileSide[field], `the same ${field} on both pages`,
         `${JSON.stringify(viewerSide[field])} vs ${JSON.stringify(mobileSide[field])}`);
 
 check(viewerSide.store !== viewerSide.archiveStore,
@@ -159,9 +159,9 @@ check(/store\.delete\(HANDOFF_KEY\)/.test(mobile),
 check(!/emulator_load_disk['"]?\s*,\s*url:\s*(URL\.createObjectURL|blobUrl|blobURL)/.test(mobile) &&
       !/type:\s*'emulator_load_disk',\s*url:\s*URL\.createObjectURL/.test(mobile),
       'no blob: URL is sent to emulator_load_disk',
-      'infinitemac.org fetches that URL server-side; a blob: cannot be reached from there');
+      'infinitemac.org fetches that URL server-side, out of reach of a blob URL');
 check(/id="disk-chip"[^>]*draggable="true"|draggable="true"[^>]*id="disk-chip"/.test(mobileHtml),
-      'the card offers a real drag', 'the only route a local file has into the emulator');
+      'the card offers a real drag', 'the only route into the emulator for a local file');
 check(/indexOf\.call\(e\.dataTransfer\.types[\s\S]{0,80}'Files'/.test(mobile),
       'the chip feature-detects the drag before starting one',
       'a browser that rejects items.add(File) would otherwise drag nothing, silently');
@@ -185,7 +185,7 @@ check(/#disk-chip\[hidden\] \{ display: none; \}/.test(mobileHtml),
       '#disk-chip sets display:block, which beats the UA [hidden] rule on specificity — ' +
       'a phone was shown a drag it cannot perform');
 check(/CAN_DRAG/.test(mobile) && /ontouchstart' in window/.test(mobile),
-      'the drag is offered only where one exists', 'and the test fails towards touch');
+      'the drag is offered only where one exists', 'and a failure counts as touch');
 check(/touchOverlay\.style\.pointerEvents = on \? 'none'/.test(mobile),
       'file mode stands the touch overlay down',
       'it would otherwise swallow every tap meant for the Mac\'s control');
@@ -203,7 +203,7 @@ check(/scaleTarget\.style\.transform = 'none'/.test(mobile) &&
       'landed 270px above where it was aimed');
 check(/emulatorWrapper\.style\.zIndex = '2500'/.test(mobile),
       'file mode raises #emulator-wrapper, not just the iframe',
-      '#emulator-wrapper has z-index 1 and is therefore a stacking context: the iframe\'s ' +
+      '#emulator-wrapper has z-index 1 and is therefore a stacking context, so the iframe\'s ' +
       'z-index cannot lift it above a panel outside that context, so the panel pointing at the ' +
       'control was painted over it');
 check(/clipPath = `inset\(/.test(mobile),
@@ -223,7 +223,7 @@ check(/id="file-banner-zoom"/.test(mobileHtml),
 {
   const viewerZip = strConst(viewer, 'ZIP_FOLDER_NAME');
   const mobileZip = strConst(mobile, 'ZIP_FOLDER_NAME');
-  check(viewerZip && viewerZip === mobileZip, 'both pages use the same zip folder name',
+  check(viewerZip && viewerZip === mobileZip, 'the same zip folder name on both pages',
         `${JSON.stringify(viewerZip)} vs ${JSON.stringify(mobileZip)}`);
   check(new RegExp("dlBlob\\(built\\.blob, ZIP_FOLDER_NAME \\+ '\\.zip'\\)").test(viewer),
         'the zip is named after that folder',
@@ -231,7 +231,7 @@ check(/id="file-banner-zoom"/.test(mobileHtml),
   const zipBody = sliceFunctionish(viewer, 'async function buildForkZip');
   check(/'\.rsrc\/' \+ archiveName/.test(viewer) && /'\.finf\/' \+ archiveName/.test(viewer),
         'the zip has .rsrc/ and .finf/ at its root',
-        "infinite-mac's uploadsFromFile only recognises a zip whose entry names START with those");
+        "infinite-mac's uploadsFromFile only recognizes a zip whose entry names START with those");
   check(/const b = new Uint8Array\(32\)/.test(viewer),
         'Finder info is the full 32 bytes', 'FInfo is 16 and FXInfo another 16');
   const zipScript = sliceFunctionish(mobile, 'function buildZipInstallScript');
@@ -245,15 +245,15 @@ check(/id="file-banner-zoom"/.test(mobileHtml),
 
 /* File mode clips the iframe down to the control row, so while it is up the
    Mac's screen is not drawn at all. If it does not end by itself, choosing a
-   file appears to do nothing whatsoever -- the upload runs behind an opaque
-   panel and the only way out is a button nobody should have to hunt for. A
+   file seems to be without any effect -- the upload runs behind an opaque
+   panel and the only way out is a button nobody should have to hunt down. A
    version with that bug shipped. */
 check(/window\.addEventListener\('focus', noteFileModeFocus\)/.test(mobile) &&
       /window\.addEventListener\('blur', noteFileModeBlur\)/.test(mobile),
       'file mode ends when the picker hands focus back',
       'a page cannot see inside the file dialog, but it can see that it lost and regained focus');
 check(/visibilitychange/.test(mobile),
-      'and when the page comes back from the background',
+      'and on the return from the background',
       'a phone browser backgrounds the page rather than blurring it');
 check(/fileModeTimer = setTimeout/.test(mobile),
       'with a timer as the floor',

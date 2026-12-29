@@ -11,7 +11,7 @@
 //
 // It also enforces the constraint that makes the split safe in the first
 // place: these must be CLASSIC scripts. A `type="module"` script is fetched
-// with CORS, and a page opened from file:// has an opaque origin, so a module
+// with CORS, and the origin of a page from file:// is opaque, so a module
 // would not load at all when the page is double-clicked instead of served.
 // Finding one here is an error, not a warning.
 
@@ -30,7 +30,7 @@ export function collectPageScripts(htmlPath) {
     for (const a of m[1].matchAll(ATTR)) attrs[a[1].toLowerCase()] = a[2];
     if ((attrs.type || '').toLowerCase() === 'module') {
       throw new Error(
-        `${htmlPath} has a <script type="module">. These pages have to keep working from ` +
+        `${htmlPath} has a <script type="module">. They must still work from ` +
         `file://, where module scripts are blocked by CORS. Use a classic <script src> instead.`);
     }
     if (attrs.src) {
